@@ -66,4 +66,11 @@ describe("city bank", () => {
       }
     }
   });
+
+  it("gives every city its own schedule slot", () => {
+    const slots = CITIES.map((c) => c.slotId ?? c.id);
+    expect(new Set(slots).size).toBe(CITIES.length);
+    const ids = new Set(CITIES.map((c) => c.id));
+    for (const c of CITIES) if (c.slotId) expect(ids.has(c.slotId)).toBe(false);
+  });
 });

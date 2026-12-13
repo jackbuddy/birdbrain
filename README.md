@@ -5,7 +5,7 @@ A daily game of aerial observation. Every day there are three cities (easy, medi
 ## Run it
 
 ```bash
-cp .env.example .env.local   # then add your Mapbox token
+cp .env.example .env.local   # then add your MapTiler key
 npm install
 npm run dev                  # http://localhost:3000
 ```
@@ -22,20 +22,15 @@ npm run dev                  # http://localhost:3000
 
 | Variable | Required | Notes |
 | --- | --- | --- |
-| `NEXT_PUBLIC_MAPBOX_TOKEN` | Yes | A Mapbox **public** token (`pk.…`). Restrict it by URL in the Mapbox account so it only works on your domains. |
-| `NEXT_PUBLIC_MAPBOX_IMAGERY` | No | `auto` (default), `style` or `tiles`. See below. |
+| `NEXT_PUBLIC_MAPTILER_KEY` | Yes | A MapTiler API key. It is visible in the browser by design: in MapTiler Cloud, limit it to your domains (Allowed HTTP origins). |
 
 ### Imagery
 
-Imagery is **Mapbox Satellite** (the `satellite-v9` style: imagery only, no roads or labels), rendered with Mapbox GL JS and locked to a north-up, top-down camera that players can't pan or zoom. Attribution (the Mapbox logo, plus © Mapbox, © OpenStreetMap, © Maxar and "Improve this map") stays visible as Mapbox requires.
+Imagery is **MapTiler Satellite** (imagery only: the style's road and label layers are switched off), drawn with the MapTiler SDK (built on MapLibre GL JS) and locked to a north-up, top-down camera that players can't pan or zoom. The MapTiler logo and "© MapTiler © OpenStreetMap contributors" stay visible, as the free plan requires.
 
-`NEXT_PUBLIC_MAPBOX_IMAGERY` picks how the imagery is delivered:
+**Free plan budget.** No card is needed. The free plan includes **5,000 map sessions** and 100,000 API requests a month. The game map uses the SDK, so each page load that shows the map is one session, however many tiles it draws: about **5,000 games a month**. The three results thumbnails are plain tile requests (a few dozen requests per finished game) and count against the 100,000. When either allowance runs out, MapTiler **pauses imagery until the next month** (it never bills), and players see the "view clouded over" message. MapTiler also rate-limits bursts on the free plan, so don't bulk-download tiles with this key.
 
-- `tiles` (default): the Static Tiles API, used as a GL JS raster source. It works on a Mapbox account **without a payment method**.
-- `style`: the Raster Tiles API, which is included with GL JS map loads and is much cheaper at scale, but needs a payment method on the Mapbox account.
-- `auto`: tries `style` and falls back to `tiles`.
-
-**Budget without a payment method.** A Mapbox trial account allows 20,000 Static Tiles requests, 5,000 GL JS map loads and 5,000 Static Images a month. One complete game, measured with every view plus all three reveals, costs about **110 tiles**, so about **180 complete games a month**. Mapbox sends a 12-hour cache header, so refreshes and same-day revisits on one device don't count again. Once the quota is used up, imagery may stop loading until the next month, and players will see the "view clouded over" message.
+**Licence.** MapTiler's free plan is for personal and non-commercial use. A commercial launch (ads, paid features) needs a paid MapTiler plan.
 
 ## How it works
 
@@ -54,7 +49,7 @@ src/
   components/          AerialMap, RoundPanel, RoundTrack, Completion, Archive, …
 ```
 
-- **Daily schedule.** Puzzle No. 1 is 2026-12-01. Days roll over at midnight in `America/Los_Angeles`. Each difficulty pool is shuffled once per cycle with a seeded PRNG, so a date always gives the same three cities in the same order. **Editing, adding or removing a city changes the shuffle**, which reorders past puzzles. To grow the bank without that, pin the published days first (for example, freeze `citiesForNumber` output for numbers up to today).
+- **Daily schedule.** Puzzle No. 1 is 2026-12-01. Days roll over at midnight in `America/Los_Angeles`. Each difficulty pool is shuffled once per cycle with a seeded PRNG, so a date always gives the same three cities in the same order. Pools are ordered by each city's `slotId` (defaults to its `id`), so **replacing** a city without changing past days means giving the newcomer the old city's id as its `slotId` (Johannesburg does this for Lagos). **Adding or removing** a city changes the shuffle and reorders past puzzles; to grow the bank, pin the published days first (for example, freeze `citiesForNumber` output for numbers up to today).
 - **Answer checking.** Matching is case-, accent- and punctuation-insensitive, expands abbreviations (`St.` → saint, `D.C.` → dc) and forgives small typos, but only when the nearest match is the answer and not another known city. A known wrong city costs a view and reports "right country" when it is. An unrecognised word or a country name costs nothing. Duplicate guesses are refused.
 - **Integrity.** Names, aliases and insights never reach the client before a round ends. The map does need each round's coordinates, so a determined player could reverse-geocode them. Validation happens on the server, but this is a casual game, not a cheat-proof one.
 - **Progress.** Kept in `localStorage`, with no accounts. The first play of any puzzle is its permanent record. Replays are stored separately and never change a score or a streak. A streak counts consecutive puzzles completed on their own day.
@@ -62,8 +57,8 @@ src/
 
 ## Curating cities
 
-Each entry in `src/server/data/cities.ts` has a stable `id`, a name, country, continent, aliases, difficulty, centre, three zoom levels (calibrated for a 640 px viewport and scaled to the real viewport size) plus a reveal zoom, a short `feature` label and a factual `insight`. Every launch city's three views were checked against the actual Mapbox imagery for sharpness, cloud and new context at each stage. `npm test` checks the bank's structure, including that no two cities share an alias.
+Each entry in `src/server/data/cities.ts` has a stable `id`, a name, country, continent, aliases, difficulty, centre, three zoom levels (calibrated for a 640 px viewport and scaled to the real viewport size) plus a reveal zoom, a short `feature` label and a factual `insight`. Every city's three views were checked against the actual MapTiler imagery for sharpness, cloud and new context at each stage. `npm test` checks the bank's structure, including that no two cities share an alias.
 
 ## Deploying
 
-The app is a standard Next.js app and deploys to Vercel as-is. Set `NEXT_PUBLIC_MAPBOX_TOKEN` in the project's environment variables, then add the deployed domain to the token's URL restrictions in Mapbox.
+The app is a standard Next.js app and deploys to Vercel as-is. Set `NEXT_PUBLIC_MAPTILER_KEY` in the project's environment variables (it is read at build time), then add the deployed domain to the key's allowed origins in MapTiler Cloud.

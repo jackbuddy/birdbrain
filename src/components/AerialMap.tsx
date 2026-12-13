@@ -1,55 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { Map as MapboxMap } from "mapbox-gl";
-import "mapbox-gl/dist/mapbox-gl.css";
+import type { Map as MaptilerMap } from "@maptiler/sdk";
+import "@maptiler/sdk/dist/maptiler-sdk.css";
 import { metersAcross, viewportZoom } from "@/lib/geo";
+import { MAPTILER_KEY } from "@/lib/imagery";
 import styles from "./AerialMap.module.css";
-
-const TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? "";
-const STYLE = "mapbox://styles/mapbox/satellite-v9"; // imagery only: no roads, no labels
-
-/**
- * Imagery delivery.
- * "tiles" (default) draws Mapbox Satellite (the satellite-v9 style) through the
- * Static Tiles API, which works on Mapbox accounts without a payment method.
- * "style" loads the same imagery through the Raster Tiles API, which is included
- * with GL JS map loads but needs a payment method on the Mapbox account.
- * "auto" tries "style" first and switches to "tiles" if raster tiles are refused.
- */
-const IMAGERY = (process.env.NEXT_PUBLIC_MAPBOX_IMAGERY ?? "tiles") as "auto" | "style" | "tiles";
-const FALLBACK_KEY = "birdbrain:imagery-fallback";
-
-const ATTRIBUTION =
-  '<a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noreferrer">© Mapbox</a> ' +
-  '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a> ' +
-  '<a href="https://www.maxar.com/" target="_blank" rel="noreferrer">© Maxar</a> ' +
-  '<a href="https://www.mapbox.com/map-feedback/" target="_blank" rel="noreferrer"><strong>Improve this map</strong></a>';
-
-function staticTilesStyle(): import("mapbox-gl").StyleSpecification {
-  return {
-    version: 8,
-    sources: {
-      satellite: {
-        type: "raster",
-        tiles: [`https://api.mapbox.com/styles/v1/mapbox/satellite-v9/tiles/512/{z}/{x}/{y}@2x?access_token=${TOKEN}`],
-        tileSize: 512,
-        maxzoom: 22,
-        attribution: ATTRIBUTION,
-      },
-    },
-    layers: [{ id: "satellite", type: "raster", source: "satellite" }],
-  };
-}
-
-function initialMode(): "style" | "tiles" {
-  if (IMAGERY !== "auto") return IMAGERY;
-  try {
-    return window.sessionStorage.getItem(FALLBACK_KEY) ? "tiles" : "style";
-  } catch {
-    return "style";
-  }
-}
 
 export type CameraMove = "pull" | "reveal";
 
@@ -71,7 +27,7 @@ interface Props {
 type Status = "loading" | "ready" | "error" | "auth" | "missing-token";
 
 /** Resolve once the current view's tiles are in (or after `timeout` ms). */
-function waitTiles(map: MapboxMap, timeout = 3000) {
+function waitTiles(map: MaptilerMap, timeout = 3000) {
   return new Promise<void>((resolve) => {
     const started = performance.now();
     const check = () => {
@@ -91,7 +47,7 @@ function waitTiles(map: MapboxMap, timeout = 3000) {
  * then settle on the starting view. Pull-backs then draw from cache instead
  * of showing empty edges mid-flight.
  */
-async function warmAndSettle(map: MapboxMap, width: number, center: [number, number], stages: number[], zoom: number) {
+async function warmAndSettle(map: MaptilerMap, width: number, center: [number, number], stages: number[], zoom: number) {
   const wider = [...new Set(stages)].filter((z) => z < zoom - 0.01).sort((a, b) => a - b);
   for (const z of wider) {
     map.jumpTo({ center, zoom: viewportZoom(z, width) });
@@ -119,12 +75,12 @@ export default function AerialMap({
   children,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<MapboxMap | null>(null);
+  const mapRef = useRef<MaptilerMap | null>(null);
   const sceneRef = useRef(sceneKey);
   const target = useRef({ center, zoom, stages });
   const lastZoom = useRef<number | null>(null);
   const widthCb = useRef(onWidthChange);
-  const [status, setStatus] = useState<Status>(TOKEN ? "loading" : "missing-token");
+  const [status, setStatus] = useState<Status>(MAPTILER_KEY ? "loading" : "missing-token");
   const [covered, setCovered] = useState(true);
   const [moving, setMoving] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -136,39 +92,45 @@ export default function AerialMap({
 
   // Create the map once (and again on retry).
   useEffect(() => {
-    if (!TOKEN || !containerRef.current) return;
+    if (!MAPTILER_KEY || !containerRef.current) return;
     let cancelled = false;
     let observer: ResizeObserver | null = null;
     let raf = 0;
 
     (async () => {
-      let mapboxgl: typeof import("mapbox-gl").default;
+      let sdk: typeof import("@maptiler/sdk");
       try {
-        mapboxgl = (await import("mapbox-gl")).default;
+        sdk = await import("@maptiler/sdk");
       } catch {
         if (!cancelled) setStatus("error");
         return;
       }
       if (cancelled || !containerRef.current) return;
 
+      sdk.config.apiKey = MAPTILER_KEY;
+      sdk.config.telemetry = false;
       const el = containerRef.current;
       const { center: c, zoom: z } = target.current;
-      let mode = initialMode();
-      const map = new mapboxgl.Map({
-        accessToken: TOKEN,
+      const map = new sdk.Map({
         container: el,
-        style: mode === "tiles" ? staticTilesStyle() : STYLE,
+        style: sdk.MapStyle.SATELLITE, // imagery only: no roads, no labels
         center: c,
         zoom: viewportZoom(z, el.clientWidth),
         interactive: false,
-        attributionControl: false,
+        navigationControl: false,
+        geolocateControl: false,
+        terrainControl: false,
+        scaleControl: false,
+        fullscreenControl: false,
+        projectionControl: false,
         projection: "mercator",
+        space: false,
+        halo: false,
         renderWorldCopies: false,
         fadeDuration: 0,
         maxTileCacheSize: 400,
       });
       mapRef.current = map;
-      map.addControl(new mapboxgl.AttributionControl({ compact: true }), "bottom-right");
 
       const report = () => {
         cancelAnimationFrame(raf);
@@ -183,7 +145,6 @@ export default function AerialMap({
       map.on("moveend", () => setMoving(false));
 
       let run = 0;
-      let switched = false;
       const reveal = async () => {
         const mine = ++run;
         const t = target.current;
@@ -194,30 +155,12 @@ export default function AerialMap({
         setCovered(false);
         report();
       };
-      map.once("load", () => {
-        // In "auto" mode a refused-tiles fallback may swap the style; let it settle first.
-        window.setTimeout(() => {
-          if (!switched) reveal();
-        }, 250);
-      });
+      map.once("load", () => reveal());
 
       map.on("error", (e) => {
         const status = (e.error as { status?: number } | undefined)?.status;
-        const tileRefused = (status === 403 || status === 429) && "tile" in e;
-        if (tileRefused && mode === "style" && IMAGERY === "auto") {
-          // Raster Tiles API refused (e.g. a trial account): switch to Static Tiles.
-          mode = "tiles";
-          switched = true;
-          try {
-            window.sessionStorage.setItem(FALLBACK_KEY, "1");
-          } catch {}
-          map.setStyle(staticTilesStyle());
-          map.once("style.load", () => reveal());
-          return;
-        }
-        if (status === 401 || (status === 403 && !tileRefused)) setStatus("auth");
-        else if (status === 429 && mode === "tiles") setStatus("error");
-        else if (!map.loaded()) setStatus("error");
+        if (status === 401 || status === 403) setStatus("auth");
+        else if (status === 429 || !map.loaded()) setStatus("error");
       });
 
       observer = new ResizeObserver(() => {
@@ -321,8 +264,8 @@ function MapState({ status, onRetry }: { status: Status; onRetry: () => void }) 
       <div className={styles.state}>
         <p className={styles.stateTitle}>Imagery isn’t connected yet.</p>
         <p className={styles.stateBody}>
-          Birdbrain uses Mapbox Satellite. Add a public token to <code>.env.local</code> as{" "}
-          <code>NEXT_PUBLIC_MAPBOX_TOKEN</code> and restart the server.
+          Birdbrain uses MapTiler Satellite. Add a MapTiler key to <code>.env.local</code> as{" "}
+          <code>NEXT_PUBLIC_MAPTILER_KEY</code> and restart the server.
         </p>
       </div>
     );
@@ -332,8 +275,8 @@ function MapState({ status, onRetry }: { status: Status; onRetry: () => void }) 
       <p className={styles.stateTitle}>{status === "auth" ? "The imagery key was refused." : "The view clouded over."}</p>
       <p className={styles.stateBody}>
         {status === "auth"
-          ? "The Mapbox token is invalid or not allowed on this domain."
-          : "Satellite imagery didn’t load. Check your connection and try again."}
+          ? "The MapTiler key is invalid or not allowed on this domain."
+          : "Satellite imagery didn’t load. Check your connection and try again. If it keeps happening, this month’s free imagery may be used up."}
       </p>
       {status === "error" && (
         <button type="button" className={styles.retry} onClick={onRetry}>

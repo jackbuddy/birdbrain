@@ -112,11 +112,11 @@ button {
   color: var(--ink-soft);
 }
 
-/* Mapbox controls, tuned to sit quietly with the paper palette (still legible, never hidden). */
-.mapboxgl-ctrl-attrib.mapboxgl-compact {
+/* Map attribution, tuned to sit quietly with the paper palette (still legible, never hidden). */
+.maplibregl-ctrl-attrib {
   background: rgba(248, 245, 238, 0.85) !important;
 }
-.mapboxgl-ctrl-attrib a {
+.maplibregl-ctrl-attrib a {
   color: var(--ink) !important;
 }
 

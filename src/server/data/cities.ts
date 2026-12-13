@@ -2,7 +2,7 @@ import type { CityChallenge } from "@/lib/types";
 
 /**
  * Curated Birdbrain challenge cities: 32 easy, 32 medium, 32 hard.
- * Framing (center, zooms, revealZoom) was checked against Mapbox satellite-v9 imagery.
+ * Framing (center, zooms, revealZoom) was checked against MapTiler Satellite imagery.
  */
 export const CITIES: CityChallenge[] = [
   // ---------------------------------------------------------------- EASY
@@ -541,17 +541,18 @@ export const CITIES: CityChallenge[] = [
     insight: "Downtown Vancouver's tower-packed peninsula is bounded by Burrard Inlet, English Bay and False Creek, with forested Stanley Park at its tip and the North Shore Mountains across the inlet.",
   },
   {
-    id: "lagos-ng",
-    name: "Lagos",
-    country: "Nigeria",
+    id: "johannesburg-za",
+    slotId: "lagos-ng", // replaced Lagos (hazy imagery); keeps the schedule unchanged
+    name: "Johannesburg",
+    country: "South Africa",
     continent: "Africa",
-    aliases: [],
+    aliases: ["Joburg", "Jozi", "Egoli"],
     difficulty: "medium",
-    center: [3.4100, 6.4500],
-    zooms: [14.4, 12.9, 11.4],
-    revealZoom: 10.4,
-    feature: "Lagos Island and the lagoon",
-    insight: "Lagos Island's dense core sits where Lagos Lagoon opens to the Atlantic, linked to the mainland by long bridges including the Third Mainland Bridge across the lagoon.",
+    center: [28.0440, -26.2060],
+    zooms: [15.0, 13.4, 11.8],
+    revealZoom: 10.8,
+    feature: "The CBD grid and the gold-mine dumps",
+    insight: "Johannesburg grew from the 1886 Witwatersrand gold rush. South of the city centre's tight street grid, pale flat-topped mine dumps trace the line of the gold reef from east to west.",
   },
   {
     id: "kyoto-jp",

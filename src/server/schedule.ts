@@ -36,7 +36,7 @@ const POOLS: Record<Difficulty, CityChallenge[]> = {
   hard: [],
 };
 for (const c of CITIES) POOLS[c.difficulty].push(c);
-for (const d of DIFFICULTIES) POOLS[d].sort((a, b) => a.id.localeCompare(b.id));
+for (const d of DIFFICULTIES) POOLS[d].sort((a, b) => (a.slotId ?? a.id).localeCompare(b.slotId ?? b.id));
 
 const shuffleCache = new Map<string, CityChallenge[]>();
 

@@ -4,7 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import type { PublicChallenge } from "@/lib/types";
 import { formatNumber } from "@/lib/daily";
-import { viewportZoom } from "@/lib/geo";
+import { ATTRIBUTION_LINKS, MAPTILER_KEY } from "@/lib/imagery";
 import {
   MAX_SCORE,
   VIEWS_PER_ROUND,
@@ -17,15 +17,10 @@ import {
   type Stats,
 } from "@/lib/progress";
 import Countdown from "./Countdown";
+import SatelliteThumb from "./SatelliteThumb";
 import styles from "./Completion.module.css";
 
-const TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? "";
-const THUMB = 168;
-
-function thumbnailUrl(center: [number, number], revealZoom: number) {
-  const z = Math.max(0, viewportZoom(revealZoom, THUMB)).toFixed(2);
-  return `https://api.mapbox.com/styles/v1/mapbox/satellite-v9/static/${center[0]},${center[1]},${z},0/${THUMB}x${THUMB}@2x?access_token=${TOKEN}&attribution=false&logo=false`;
-}
+const THUMB = 84;
 
 function useCountUp(target: number, duration = 900) {
   const [value, setValue] = useState(0);
@@ -104,15 +99,13 @@ export default function Completion({ game, challenge, stats, isToday, isReplay, 
             const round = challenge.rounds[i];
             return (
               <li key={i} className={styles.round} style={{ animationDelay: `${150 + i * 110}ms` }}>
-                {TOKEN && (
-                  // eslint-disable-next-line @next/next/no-img-element -- Mapbox Static Images are served and licensed by Mapbox
-                  <img
+                {MAPTILER_KEY && (
+                  <SatelliteThumb
                     className={styles.thumb}
-                    src={thumbnailUrl(round.center, round.revealZoom)}
-                    width={THUMB}
-                    height={THUMB}
+                    center={round.center}
+                    zoom={round.revealZoom}
+                    size={THUMB}
                     alt={`Satellite view of ${r.reveal?.name ?? "the city"}`}
-                    loading="lazy"
                   />
                 )}
                 <div className={styles.roundText}>
@@ -128,20 +121,17 @@ export default function Completion({ game, challenge, stats, isToday, isReplay, 
             );
           })}
         </ol>
-        {TOKEN && (
+        {MAPTILER_KEY && (
           <p className={styles.attribution}>
-            Imagery ©{" "}
-            <a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noreferrer">
-              Mapbox
-            </a>{" "}
-            ©{" "}
-            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
-              OpenStreetMap
-            </a>{" "}
-            © Maxar ·{" "}
-            <a href="https://www.mapbox.com/map-feedback/" target="_blank" rel="noreferrer">
-              Improve this map
-            </a>
+            Imagery{" "}
+            {ATTRIBUTION_LINKS.map((l, i) => (
+              <span key={l.href}>
+                {i > 0 && " "}
+                <a href={l.href} target="_blank" rel="noreferrer">
+                  {l.label}
+                </a>
+              </span>
+            ))}
           </p>
         )}
 

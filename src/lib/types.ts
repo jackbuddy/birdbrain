@@ -12,6 +12,11 @@ export type Continent =
 export interface CityChallenge {
   /** Stable identifier, e.g. "amsterdam-nl". Never changes once published. */
   id: string;
+  /**
+   * Schedule position (defaults to id). When a city replaces another, set this to the
+   * old city's id so every other day of the schedule keeps its cities.
+   */
+  slotId?: string;
   /** Canonical display name, e.g. "Amsterdam". */
   name: string;
   country: string;
@@ -22,7 +27,7 @@ export interface CityChallenge {
   /** Map center as [longitude, latitude]. Every zoom stage keeps this center. */
   center: [number, number];
   /**
-   * Mapbox zoom levels for the three guessing views, tightest first,
+   * Web Mercator zoom levels (512 px tile scale) for the three guessing views, tightest first,
    * calibrated for a 640 × 640 CSS-pixel viewport.
    */
   zooms: [number, number, number];
