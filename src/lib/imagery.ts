@@ -1,17 +1,8 @@
 /**
- * Imagery provider: MapTiler Satellite (imagery only, no labels or roads).
- * The key is a public browser key: restrict it to your domains in MapTiler Cloud.
+ * Imagery: stored images rendered from Copernicus Sentinel-2 data (scripts/imagery/render.py).
+ * Sentinel data is free, full and open; any use must credit it as below. Update the years
+ * if the images are re-rendered from newer scenes.
  */
-export const MAPTILER_KEY = process.env.NEXT_PUBLIC_MAPTILER_KEY ?? "";
-
-/** Raster satellite tiles (512 px images on the 256 px tile grid), for the results thumbnails. */
-export const SATELLITE_TILESET = "satellite-v2";
-
-export function satelliteTileUrl(z: number, x: number, y: number) {
-  return `https://api.maptiler.com/tiles/${SATELLITE_TILESET}/${z}/${x}/${y}.jpg?key=${MAPTILER_KEY}`;
-}
-
-export const ATTRIBUTION_LINKS = [
-  { label: "© MapTiler", href: "https://www.maptiler.com/copyright/" },
-  { label: "© OpenStreetMap contributors", href: "https://www.openstreetmap.org/copyright" },
-] as const;
+export const IMAGERY_CREDIT = "Contains modified Copernicus Sentinel data 2022–2026";
+export const IMAGERY_CREDIT_HREF =
+  "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice";

@@ -24,17 +24,20 @@ export interface CityChallenge {
   /** Accepted alternative names (the canonical name is always accepted). */
   aliases: string[];
   difficulty: Difficulty;
-  /** Map center as [longitude, latitude]. Every zoom stage keeps this center. */
+  /** Image center as [longitude, latitude]. All three views share this center. */
   center: [number, number];
   /**
-   * Web Mercator zoom levels (512 px tile scale) for the three guessing views, tightest first,
-   * calibrated for a 640 × 640 CSS-pixel viewport.
+   * Web Mercator zoom (512 px tile scale, 640 px viewport) each stored view was rendered at,
+   * tightest first. Re-render the images (scripts/imagery) after changing these or `center`.
    */
   zooms: [number, number, number];
-  /** Zoom used for the post-answer reveal (usually ≤ zooms[2]). */
-  revealZoom: number;
   /** 1–2 sentence explanation of what the aerial view shows. Grounded in real geography. */
   insight: string;
+  /**
+   * The optional bigger clue offered on the last view. Defaults to the country; set this
+   * where naming the country would give the city away (city-states, "Tunis, Tunisia").
+   */
+  clue?: string;
   /** Short label for the feature the player was looking at, e.g. "Grachtengordel canal ring". */
   feature: string;
 }
@@ -43,9 +46,12 @@ export interface CityChallenge {
 export interface PublicRound {
   index: number;
   difficulty: Difficulty;
-  center: [number, number];
-  zooms: [number, number, number];
-  revealZoom: number;
+  /** URLs of the three stored views, tightest first. The URLs don't reveal the city. */
+  images: [string, string, string];
+  /** Small picture for the results screen. */
+  thumb: string;
+  /** Ground distance across each view, in metres. */
+  widths: [number, number, number];
 }
 
 export interface PublicChallenge {

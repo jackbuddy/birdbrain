@@ -18,6 +18,10 @@ export interface RoundProgress {
   guesses: GuessEntry[];
   status: "playing" | "solved" | "missed";
   hint?: Continent;
+  /** Bigger clue, available on the last view. */
+  clue?: string;
+  /** Whether the player opened the bigger clue. */
+  clueOpened?: boolean;
   reveal?: Reveal;
 }
 
@@ -67,7 +71,7 @@ export function applyGuess(
   game: GameRecord,
   roundIndex: number,
   entry: GuessEntry,
-  extras: { hint?: Continent; reveal?: Reveal },
+  extras: { hint?: Continent; clue?: string; reveal?: Reveal },
   today: string,
 ): GameRecord {
   const rounds = game.rounds.map((r, i) => {
@@ -75,11 +79,18 @@ export function applyGuess(
     const guesses = [...r.guesses, entry];
     const status: RoundProgress["status"] =
       entry.kind === "correct" ? "solved" : guesses.length >= VIEWS_PER_ROUND ? "missed" : "playing";
-    return { ...r, guesses, status, hint: extras.hint ?? r.hint, reveal: extras.reveal ?? r.reveal };
+    return { ...r, guesses, status, hint: extras.hint ?? r.hint, clue: extras.clue ?? r.clue, reveal: extras.reveal ?? r.reveal };
   });
   const next: GameRecord = { ...game, rounds };
   if (isComplete(next) && !next.completedOn) next.completedOn = today;
   return next;
+}
+
+export function openClue(game: GameRecord, roundIndex: number): GameRecord {
+  return {
+    ...game,
+    rounds: game.rounds.map((r, i) => (i === roundIndex && r.clue ? { ...r, clueOpened: true } : r)),
+  };
 }
 
 export function completedOnTime(game: GameRecord): boolean {

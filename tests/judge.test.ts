@@ -11,7 +11,6 @@ const dc: CityChallenge = {
   difficulty: "easy",
   center: [-77.0365, 38.8977],
   zooms: [14.5, 13, 11.5],
-  revealZoom: 11,
   insight: "",
   feature: "",
 };

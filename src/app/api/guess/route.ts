@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { judgeGuess } from "@/server/judge";
-import { citiesForNumber, isPlayable, revealFor } from "@/server/schedule";
+import { citiesForNumber, clueFor, isPlayable, revealFor } from "@/server/schedule";
 import type { GuessResponse } from "@/lib/api";
 
 const MAX_GUESS_LENGTH = 80;
@@ -38,8 +38,11 @@ export async function POST(request: NextRequest) {
 
   if (verdict.kind === "correct" || (missed && attempt === 3)) {
     response.reveal = revealFor(target);
+  } else if (missed && attempt === 1) {
+    response.hint = target.continent;
   } else if (missed && attempt === 2) {
     response.hint = target.continent;
+    response.clue = clueFor(target);
   }
 
   return NextResponse.json(response, { headers: { "Cache-Control": "no-store" } });

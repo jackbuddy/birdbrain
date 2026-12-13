@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Pigeon from "@/components/Pigeon";
 import Wordmark from "@/components/Wordmark";
 
 export default function NotFound() {
@@ -7,11 +8,14 @@ export default function NotFound() {
       <Link href="/" style={{ textDecoration: "none" }}>
         <Wordmark />
       </Link>
-      <h1 style={{ fontSize: "clamp(36px, 6vw, 56px)", letterSpacing: "-0.04em", lineHeight: 1, margin: "32px 0 12px" }}>
+      <div style={{ marginTop: 40 }}>
+        <Pigeon size={96} mood="dizzy" />
+      </div>
+      <h1 style={{ fontSize: "clamp(36px, 6vw, 56px)", letterSpacing: "-0.04em", lineHeight: 1, margin: "16px 0 12px" }}>
         Nothing down there but clouds.
       </h1>
       <p style={{ color: "var(--ink-soft)", fontSize: 17 }}>
-        That page doesn’t exist. <Link href="/">Back to today’s puzzle</Link>.
+        Even our pigeon is lost. That page doesn’t exist. <Link href="/">Back to today’s flight</Link>.
       </p>
     </main>
   );

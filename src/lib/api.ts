@@ -10,7 +10,10 @@ export type GuessVerdict =
 
 export interface GuessResponse {
   verdict: GuessVerdict;
+  /** After the first miss: the rough area (continent). */
   hint?: Continent;
+  /** After the second miss: a bigger clue the player may choose to open. */
+  clue?: string;
   reveal?: Reveal;
 }
 

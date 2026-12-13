@@ -117,3 +117,12 @@
 @keyframes fade {
   from { opacity: 0; }
 }
+
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.kicker .eyebrow {
+  color: var(--purple-deep);
+}

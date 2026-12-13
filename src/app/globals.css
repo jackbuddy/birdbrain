@@ -14,6 +14,18 @@
   --amber: #c98a12;
   --amber-wash: #f6e6c2;
 
+  /* Birdbrain's own colours, used sparingly: cornflower sky and pigeon-neck purple. */
+  --cornflower: #6c8fe0;
+  --cornflower-deep: #3f63bf;
+  --cornflower-wash: #e4eafa;
+  --purple: #8a72b8;
+  --purple-deep: #5f4b8f;
+  --purple-wash: #ece6f5;
+  --pigeon-purple: #8a72b8;
+  --pigeon-purple-deep: #6a559a;
+  --pigeon-teal: #4f9a8c;
+  --pigeon-grey: #a9aebd;
+
   --font-sans: var(--font-display), ui-sans-serif, system-ui, sans-serif;
   --font-num: var(--font-mono), ui-monospace, "SFMono-Regular", monospace;
 
@@ -38,7 +50,9 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
-  background: var(--paper);
+  /* A faint cornflower sky at the top of every page, fading into paper. */
+  background: linear-gradient(180deg, color-mix(in srgb, var(--cornflower-wash) 75%, var(--paper)) 0, var(--paper) 360px) no-repeat,
+    var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
   font-optical-sizing: auto;
@@ -110,14 +124,6 @@ button {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-soft);
-}
-
-/* Map attribution, tuned to sit quietly with the paper palette (still legible, never hidden). */
-.maplibregl-ctrl-attrib {
-  background: rgba(248, 245, 238, 0.85) !important;
-}
-.maplibregl-ctrl-attrib a {
-  color: var(--ink) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

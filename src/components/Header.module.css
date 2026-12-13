@@ -11,6 +11,12 @@
 .brand {
   text-decoration: none;
   justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.mascot {
+  margin: -6px 0 -4px;
 }
 .meta {
   justify-self: center;
@@ -35,7 +41,7 @@
 .streakNum {
   font-size: 15px;
   font-weight: 600;
-  color: var(--ink);
+  color: var(--purple-deep);
 }
 .link {
   font-weight: 600;

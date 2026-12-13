@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyGuess, computeStats, isComplete, newGame, pointsFor, shareText, totalScore, type GameRecord } from "@/lib/progress";
+import { applyGuess, computeStats, openClue, isComplete, newGame, pointsFor, shareText, totalScore, type GameRecord } from "@/lib/progress";
 import { dateForNumber } from "@/lib/daily";
 
 function play(n: number, pattern: number[], completedOn = dateForNumber(n)): GameRecord {
@@ -21,6 +21,19 @@ describe("scoring", () => {
     expect(isComplete(g)).toBe(true);
     expect(totalScore(play(5, [1, 1, 1]))).toBe(9);
     expect(totalScore(play(5, [3, 3, 3]))).toBe(3);
+  });
+
+  it("keeps the hint and only shows the clue once opened", () => {
+    let g = newGame(5);
+    g = applyGuess(g, 0, { label: "Lyon", kind: "wrong" }, { hint: "Europe" }, "2026-12-05");
+    expect(g.rounds[0].hint).toBe("Europe");
+    g = openClue(g, 0);
+    expect(g.rounds[0].clueOpened).toBeFalsy();
+    g = applyGuess(g, 0, { label: "Nice", kind: "wrong" }, { hint: "Europe", clue: "It's in France." }, "2026-12-05");
+    expect(g.rounds[0].clue).toBe("It's in France.");
+    expect(g.rounds[0].clueOpened).toBeFalsy();
+    g = openClue(g, 0);
+    expect(g.rounds[0].clueOpened).toBe(true);
   });
 
   it("ignores guesses on finished rounds", () => {

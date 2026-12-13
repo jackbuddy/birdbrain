@@ -13,6 +13,7 @@ import {
   currentRoundIndex,
   isComplete,
   newGame,
+  openClue,
   viewIndex,
   type GameRecord,
   type GuessEntry,
@@ -150,7 +151,7 @@ export default function Game({ number }: { number?: number }) {
         setFeedback({ tone: "miss", text: round.guesses.length + 1 >= 3 ? "Skipped." : "Pulling back…" });
       }
 
-      const next = applyGuess(game, roundIndex, entry, { hint: res.hint, reveal: res.reveal }, puzzleDate());
+      const next = applyGuess(game, roundIndex, entry, { hint: res.hint, clue: res.clue, reveal: res.reveal }, puzzleDate());
       saveGame(slot, next);
       setShownRound(roundIndex);
     } catch (e) {
@@ -239,7 +240,8 @@ export default function Game({ number }: { number?: number }) {
   const progress = game.rounds[roundIndex];
   const playing = progress.status === "playing";
   const view = viewIndex(progress);
-  const zoom = playing ? roundData.zooms[view] : roundData.revealZoom;
+  // After the answer, the reveal pulls back to the widest view.
+  const shownView = playing ? view : 2;
 
   return (
     <>
@@ -249,10 +251,10 @@ export default function Game({ number }: { number?: number }) {
           <div className={styles.mapCol}>
             <AerialMap
               sceneKey={`${challenge.number}-${roundIndex}`}
-              center={roundData.center}
-              zoom={zoom}
-              move={playing ? "pull" : "reveal"}
-              stages={roundData.zooms}
+              images={roundData.images}
+              widths={roundData.widths}
+              view={shownView}
+              reveal={!playing}
               label={
                 playing
                   ? `Satellite view ${view + 1} of 3 of the mystery city`
@@ -274,7 +276,7 @@ export default function Game({ number }: { number?: number }) {
           </div>
 
           <div className={styles.panelCol}>
-            <RoundTrack game={game} difficulties={difficulties} current={roundIndex} />
+            <RoundTrack game={game} difficulties={difficulties} current={roundIndex} isToday={challenge.number === today} />
             <RoundPanel
               key={`${challenge.number}-${roundIndex}-${replaying}`}
               roundIndex={roundIndex}
@@ -284,6 +286,7 @@ export default function Game({ number }: { number?: number }) {
               feedback={feedback}
               onGuess={(guess) => record({ guess })}
               onPass={() => record({ pass: true })}
+              onOpenClue={() => saveGame(slot, openClue(game, roundIndex))}
               onNext={advance}
               isLast={roundIndex === 2}
             />

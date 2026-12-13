@@ -4,7 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import type { PublicChallenge } from "@/lib/types";
 import { formatNumber } from "@/lib/daily";
-import { ATTRIBUTION_LINKS, MAPTILER_KEY } from "@/lib/imagery";
+import { IMAGERY_CREDIT, IMAGERY_CREDIT_HREF } from "@/lib/imagery";
 import {
   MAX_SCORE,
   VIEWS_PER_ROUND,
@@ -17,10 +17,8 @@ import {
   type Stats,
 } from "@/lib/progress";
 import Countdown from "./Countdown";
-import SatelliteThumb from "./SatelliteThumb";
+import Pigeon from "./Pigeon";
 import styles from "./Completion.module.css";
-
-const THUMB = 84;
 
 function useCountUp(target: number, duration = 900) {
   const [value, setValue] = useState(0);
@@ -67,7 +65,10 @@ export default function Completion({ game, challenge, stats, isToday, isReplay, 
           <span className={styles.scoreNum}>{shown}</span>
           <span className={styles.scoreOf}>/{MAX_SCORE}</span>
         </div>
-        <p className={styles.verdict}>{verdictLine(score)}</p>
+        <div className={styles.verdictRow}>
+          <Pigeon size={64} mood={score >= 7 ? "happy" : score >= 4 ? "idle" : score >= 1 ? "wow" : "dizzy"} />
+          <p className={styles.verdict}>{verdictLine(score)}</p>
+        </div>
 
         {stats && !isReplay && (
           <dl className={styles.stats}>
@@ -99,15 +100,15 @@ export default function Completion({ game, challenge, stats, isToday, isReplay, 
             const round = challenge.rounds[i];
             return (
               <li key={i} className={styles.round} style={{ animationDelay: `${150 + i * 110}ms` }}>
-                {MAPTILER_KEY && (
-                  <SatelliteThumb
-                    className={styles.thumb}
-                    center={round.center}
-                    zoom={round.revealZoom}
-                    size={THUMB}
-                    alt={`Satellite view of ${r.reveal?.name ?? "the city"}`}
-                  />
-                )}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  className={styles.thumb}
+                  src={round.thumb}
+                  alt={`Satellite view of ${r.reveal?.name ?? "the city"}`}
+                  width={84}
+                  height={84}
+                  loading="lazy"
+                />
                 <div className={styles.roundText}>
                   <p className="eyebrow">{difficultyLabel(round.difficulty)}</p>
                   <p className={styles.roundCity}>{r.reveal?.name ?? "—"}</p>
@@ -121,19 +122,12 @@ export default function Completion({ game, challenge, stats, isToday, isReplay, 
             );
           })}
         </ol>
-        {MAPTILER_KEY && (
-          <p className={styles.attribution}>
-            Imagery{" "}
-            {ATTRIBUTION_LINKS.map((l, i) => (
-              <span key={l.href}>
-                {i > 0 && " "}
-                <a href={l.href} target="_blank" rel="noreferrer">
-                  {l.label}
-                </a>
-              </span>
-            ))}
-          </p>
-        )}
+        <p className={styles.attribution}>
+          Imagery:{" "}
+          <a href={IMAGERY_CREDIT_HREF} target="_blank" rel="noreferrer">
+            {IMAGERY_CREDIT}
+          </a>
+        </p>
 
         <ShareCard game={game} difficulties={difficulties} />
 

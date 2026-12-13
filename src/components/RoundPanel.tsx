@@ -18,6 +18,7 @@ interface Props {
   feedback: Feedback | null;
   onGuess: (guess: string) => void;
   onPass: () => void;
+  onOpenClue: () => void;
   onNext: () => void;
   isLast: boolean;
 }
@@ -26,7 +27,7 @@ export default function RoundPanel(props: Props) {
   return props.progress.status === "playing" ? <Guessing {...props} /> : <Result {...props} />;
 }
 
-function Guessing({ roundIndex, difficulty, progress, pending, feedback, onGuess, onPass }: Props) {
+function Guessing({ roundIndex, difficulty, progress, pending, feedback, onGuess, onPass, onOpenClue }: Props) {
   const [value, setValue] = useState("");
   const [shake, setShake] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -113,10 +114,24 @@ function Guessing({ roundIndex, difficulty, progress, pending, feedback, onGuess
         {feedback?.text ?? (attempts === 0 ? `Worth ${worth} points on this view.` : `Now worth ${worth} point${worth === 1 ? "" : "s"}.`)}
       </p>
 
-      {progress.hint && (
-        <p className={styles.hint}>
-          <span className="eyebrow">Hint</span> This city is in <b>{progress.hint}</b>.
-        </p>
+      {(progress.hint || progress.clue) && (
+        <div className={styles.hints}>
+          {progress.hint && (
+            <p className={styles.hint}>
+              <span className="eyebrow">Hint</span> Somewhere in <b>{progress.hint}</b>.
+            </p>
+          )}
+          {progress.clue &&
+            (progress.clueOpened ? (
+              <p className={`${styles.hint} ${styles.clue}`}>
+                <span className="eyebrow">Bigger clue</span> {progress.clue}
+              </p>
+            ) : (
+              <button type="button" className={styles.clueButton} onClick={onOpenClue}>
+                <span className="eyebrow">Stuck?</span> Show a bigger clue
+              </button>
+            ))}
+        </div>
       )}
 
       <button type="button" className={styles.pass} onClick={onPass} disabled={pending}>

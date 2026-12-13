@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Pigeon from "./Pigeon";
 import Wordmark from "./Wordmark";
 import styles from "./Header.module.css";
 
@@ -15,6 +16,7 @@ export default function Header({ meta, streak, onHelp, active }: Props) {
   return (
     <header className={styles.header}>
       <Link href="/" className={styles.brand} aria-label="Birdbrain, today’s puzzle">
+        <Pigeon size={34} className={styles.mascot} />
         <Wordmark />
       </Link>
       <div className={styles.meta}>{meta}</div>

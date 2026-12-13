@@ -1,7 +1,10 @@
+import { existsSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CITIES } from "@/server/data/cities";
-import { citiesForNumber, isPlayable, publicChallenge } from "@/server/schedule";
+import { citiesForNumber, clueFor, isPlayable, publicChallenge } from "@/server/schedule";
 import { normalizeName } from "@/lib/normalize";
+import { imagesFor } from "@/server/imagery";
 
 describe("daily schedule", () => {
   it("is deterministic and ordered easy → medium → hard", () => {
@@ -13,10 +16,13 @@ describe("daily schedule", () => {
     }
   });
 
-  it("uses every city once before repeating", () => {
-    const seen = new Set<string>();
-    for (let n = 1; n <= 32; n++) citiesForNumber(n).forEach((c) => seen.add(c.id));
-    expect(seen.size).toBe(96);
+  it("uses every city in a tier once before repeating it", () => {
+    ["easy", "medium", "hard"].forEach((d, tier) => {
+      const size = CITIES.filter((c) => c.difficulty === d).length;
+      const seen = new Set<string>();
+      for (let n = 1; n <= size; n++) seen.add(citiesForNumber(n)[tier].id);
+      expect(seen.size).toBe(size);
+    });
   });
 
   it("never serves future puzzles", () => {
@@ -38,11 +44,20 @@ describe("daily schedule", () => {
 });
 
 describe("city bank", () => {
-  it("has 32 cities per difficulty with unique ids", () => {
+  it("has unique ids and enough cities in every tier", () => {
     expect(new Set(CITIES.map((c) => c.id)).size).toBe(CITIES.length);
     for (const d of ["easy", "medium", "hard"]) {
-      expect(CITIES.filter((c) => c.difficulty === d)).toHaveLength(32);
+      expect(CITIES.filter((c) => c.difficulty === d).length).toBeGreaterThanOrEqual(20);
     }
+  });
+
+  it("gives every city a bigger clue that doesn't name it", () => {
+    for (const c of CITIES) {
+      const clue = clueFor(c).toLowerCase();
+      expect(clue.length).toBeGreaterThan(8);
+      expect(clue).not.toContain(c.name.toLowerCase());
+    }
+    expect(clueFor(CITIES.find((c) => c.country === "United States")!)).toBe("It's in the United States.");
   });
 
   it("has valid coordinates and widening zoom stages", () => {
@@ -52,7 +67,6 @@ describe("city bank", () => {
       expect(Math.abs(lat)).toBeLessThanOrEqual(85);
       expect(c.zooms[0]).toBeGreaterThan(c.zooms[1]);
       expect(c.zooms[1]).toBeGreaterThan(c.zooms[2]);
-      expect(c.revealZoom).toBeLessThanOrEqual(c.zooms[2]);
       expect(c.insight.length).toBeGreaterThan(40);
     }
   });
@@ -72,5 +86,24 @@ describe("city bank", () => {
     expect(new Set(slots).size).toBe(CITIES.length);
     const ids = new Set(CITIES.map((c) => c.id));
     for (const c of CITIES) if (c.slotId) expect(ids.has(c.slotId)).toBe(false);
+  });
+
+  it("ships every city's stored images", () => {
+    for (const c of CITIES) {
+      const { images, thumb } = imagesFor(c);
+      for (const url of [...images, thumb]) {
+        const file = join(process.cwd(), "public", url);
+        expect(existsSync(file), `${c.id}: missing ${url}`).toBe(true);
+        expect(statSync(file).size, `${c.id}: empty ${url}`).toBeGreaterThan(2000);
+      }
+    }
+  });
+
+  it("never sends coordinates or city names to the client before an answer", () => {
+    const json = JSON.stringify(publicChallenge(5));
+    for (const c of citiesForNumber(5)) {
+      expect(json).not.toContain(c.id);
+      expect(json).not.toContain(String(c.center[0]));
+    }
   });
 });

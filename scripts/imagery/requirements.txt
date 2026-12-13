@@ -1,0 +1,4 @@
+rasterio>=1.4
+pystac-client>=0.8
+numpy>=2
+pillow>=11

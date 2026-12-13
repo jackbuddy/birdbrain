@@ -6,6 +6,15 @@
   padding-bottom: 18px;
   border-bottom: 1px solid var(--rule);
 }
+.route {
+  flex: 1;
+  display: grid;
+  gap: 22px;
+}
+.flight {
+  margin: 0;
+  color: var(--cornflower-deep);
+}
 .steps {
   list-style: none;
   margin: 0;
@@ -24,6 +33,13 @@
   padding-top: 10px;
   border-top: 3px solid var(--rule);
   transition: border-color 400ms var(--ease-out);
+  position: relative;
+}
+/* The pigeon perches on the current stop. */
+.marker {
+  position: absolute;
+  top: -25px;
+  right: 2px;
 }
 .index {
   font-size: 11px;
@@ -43,7 +59,7 @@
   justify-self: end;
   font-size: 12px;
   font-weight: 600;
-  color: var(--cobalt);
+  color: var(--cornflower-deep);
 }
 .current {
   border-top-color: var(--ink) !important;
@@ -53,7 +69,7 @@
   color: var(--ink);
 }
 .done {
-  border-top-color: var(--cobalt) !important;
+  border-top-color: var(--cornflower) !important;
 }
 .missed {
   border-top-color: var(--ink-faint) !important;

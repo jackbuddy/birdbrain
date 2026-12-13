@@ -2,6 +2,7 @@ import "server-only";
 import type { CityChallenge, Difficulty, PublicChallenge, Reveal } from "@/lib/types";
 import { dateForNumber, todayNumber } from "@/lib/daily";
 import { CITIES } from "./data/cities";
+import { imagesFor } from "./imagery";
 
 export const DIFFICULTIES: Difficulty[] = ["easy", "medium", "hard"];
 
@@ -73,11 +74,18 @@ export function publicChallenge(n: number): PublicChallenge {
     rounds: citiesForNumber(n).map((c, index) => ({
       index,
       difficulty: c.difficulty,
-      center: c.center,
-      zooms: c.zooms,
-      revealZoom: c.revealZoom,
+      ...imagesFor(c),
     })),
   };
+}
+
+/** The bigger clue for the last view: the country, unless that would give the city away. */
+/** Country names that read naturally with "the" in front. */
+const THE_COUNTRIES = /^(United |Netherlands$|Czech Republic$|Philippines$|Bahamas$)/;
+
+export function clueFor(c: CityChallenge): string {
+  if (c.clue) return c.clue;
+  return `It's in ${THE_COUNTRIES.test(c.country) ? "the " : ""}${c.country}.`;
 }
 
 export function revealFor(c: CityChallenge): Reveal {

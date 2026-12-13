@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Pigeon from "./Pigeon";
 import styles from "./HelpDialog.module.css";
 
 export default function HelpDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -24,7 +25,10 @@ export default function HelpDialog({ open, onClose }: { open: boolean; onClose: 
       aria-labelledby="help-title"
     >
       <div className={styles.body}>
-        <p className="eyebrow">How to play</p>
+        <div className={styles.kicker}>
+          <Pigeon size={44} mood="wow" />
+          <p className="eyebrow">How to play</p>
+        </div>
         <h2 id="help-title" className={styles.title}>
           Look. Think. Guess.
           <br />
@@ -45,7 +49,7 @@ export default function HelpDialog({ open, onClose }: { open: boolean; onClose: 
           </li>
           <li>
             <span className="num">02</span>
-            <p>Type the city. Every wrong guess pulls the camera back to show more of its setting. The last view adds a hint.</p>
+            <p>Type the city. Every wrong guess pulls the camera back to show more of its setting. After one miss you get a rough area; on the last view you can open a bigger clue.</p>
           </li>
           <li>
             <span className="num">03</span>
