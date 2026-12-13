@@ -15,9 +15,13 @@ Ground rules from the start:
 
 **Game feel.** The first version was too hard. The easy tier was cut to 20 cities almost everyone knows (Paris, New York, Los Angeles, San Francisco, Barcelona, Venice, Rio, Tokyo…), medium and hard took the rest (32 and 45). Hints were added so a miss still feels like progress: after one wrong guess the player sees the continent; after two they can open a bigger clue, normally the country, or a hand-written clue where the country would give it away (Singapore, Monaco, Doha, Reykjavík…).
 
+**Distance and direction (December 2026).** The continent hint was too vague to steer by. A wrong guess now reports how far away the answer is and which way, like a compass: the needle points from the guess toward the answer and is coloured by distance. Two choices keep it from making the game trivial: the bearing snaps to eight points and the distance is rounded more coarsely the further off you are, and it only works for real cities, so each probe still costs a view. Bearings follow a straight line on a flat world map rather than a great circle, because that's how players picture "which way" (a great circle from New York to Tokyo heads north over the pole, which reads as a bug). The guess log replaced the old points meter, and the reveal now pulls the camera back past the last view to show the whole city in its setting.
+
 **Answer checking.** Forgiving on spelling, accents, abbreviations and small typos, but only when the nearest known city is the answer. A real but wrong city costs a view and says "right country" when it is. Unknown words and country names cost nothing.
 
 **No accounts.** Progress lives in the browser's local storage. The first play of a puzzle is its permanent record; replays never change a score or streak.
+
+**Stored imagery gaps (December 2026).** A play-through showed a black wedge in Ho Chi Minh City's fallback image and a flat patch in Johannesburg's. Both were places no chosen scene had a clear view of: the render script found too few Sentinel-2 tiles and orbits, and treated stray 1-valued pixels at swath edges as data. `scripts/imagery/render.py` now samples tiles on a 5×5 grid, ignores swath-edge noise, requires a clear look at every pixel, and when one is missing searches for scenes at the gap itself. Both cities were re-rendered and now have no gaps.
 
 **Imagery.** The biggest thread of the project; see [imagery.md](imagery.md). In short: Mapbox (needed payment) → MapTiler (sharp but slow, live API) → stored Sentinel-2 (reliable but blurry) → MapTiler live with Sentinel-2 as an automatic fallback, made fast.
 

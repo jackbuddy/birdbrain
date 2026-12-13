@@ -1,4 +1,5 @@
 import type { Continent, Difficulty, Reveal } from "./types";
+import type { Compass } from "./geo";
 import { dateForNumber } from "./daily";
 
 /** Pure game-progress model: no React, no storage. */
@@ -12,6 +13,10 @@ export interface GuessEntry {
   label: string;
   kind: "wrong" | "pass" | "correct";
   sameCountry?: boolean;
+  /** Rounded km from this guess to the answer (0 = under 30 km). */
+  distanceKm?: number;
+  /** Compass point from this guess toward the answer. */
+  direction?: Compass;
 }
 
 export interface RoundProgress {

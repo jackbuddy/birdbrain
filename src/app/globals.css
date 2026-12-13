@@ -26,6 +26,13 @@
   --pigeon-teal: #4f9a8c;
   --pigeon-grey: #a9aebd;
 
+  /* Heat scale for guess feedback: hot near the answer, cold far from it. */
+  --heat-hot: #d9482b;
+  --heat-warm: #d08a10;
+  --heat-mild: #8f8a52;
+  --heat-cool: #6c8fe0;
+  --heat-cold: #3f5fae;
+
   --font-sans: var(--font-display), ui-sans-serif, system-ui, sans-serif;
   --font-num: var(--font-mono), ui-monospace, "SFMono-Regular", monospace;
 

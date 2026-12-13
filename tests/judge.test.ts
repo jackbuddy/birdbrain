@@ -22,6 +22,7 @@ const amsterdam: CityChallenge = {
   country: "Netherlands",
   continent: "Europe",
   aliases: [],
+  center: [4.887, 52.369],
 };
 
 describe("judgeGuess", () => {
@@ -37,8 +38,8 @@ describe("judgeGuess", () => {
   });
 
   it("recognises a known wrong city and its country", () => {
-    expect(judgeGuess(amsterdam, "Copenhagen")).toEqual({ kind: "wrong", name: "Copenhagen", sameCountry: false });
-    expect(judgeGuess(amsterdam, "rotterdam")).toEqual({ kind: "wrong", name: "Rotterdam", sameCountry: true });
+    expect(judgeGuess(amsterdam, "Copenhagen")).toEqual({ kind: "wrong", name: "Copenhagen", sameCountry: false, distanceKm: 600, direction: "SW" });
+    expect(judgeGuess(amsterdam, "rotterdam")).toMatchObject({ kind: "wrong", name: "Rotterdam", sameCountry: true, distanceKm: 60, direction: "NE" });
     expect(judgeGuess(amsterdam, "Den Haag")).toMatchObject({ kind: "wrong", name: "The Hague" });
   });
 

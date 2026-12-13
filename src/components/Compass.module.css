@@ -1,0 +1,63 @@
+.dial {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  color: var(--ink-faint);
+  --heat: var(--ink-faint);
+}
+.dial svg {
+  overflow: visible;
+}
+
+.face {
+  fill: var(--paper-bright);
+  stroke: var(--rule-strong);
+  stroke-width: 1.2;
+}
+.north {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.tick {
+  stroke: var(--rule-strong);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.needle {
+  color: var(--heat);
+}
+.turn {
+  transform-box: view-box;
+  transform-origin: 20px 20px;
+  transform: rotate(var(--angle));
+}
+
+/* The needle swings round from north and settles, like a real compass. */
+.animate .turn {
+  animation: settle 1100ms cubic-bezier(0.2, 1.4, 0.4, 1) 120ms both;
+}
+.animate .needle:not(.turn) {
+  animation: ping 700ms var(--ease-out) 120ms both;
+}
+
+@keyframes settle {
+  from { transform: rotate(calc(var(--angle) - 300deg)); }
+  to { transform: rotate(var(--angle)); }
+}
+@keyframes ping {
+  0% { transform: scale(0.3); opacity: 0; }
+  60% { transform: scale(1.15); opacity: 1; }
+}
+.animate .needle:not(.turn) {
+  transform-box: view-box;
+  transform-origin: 20px 20px;
+}
+
+/* Heat: warm colours near the answer, cool colours far from it. */
+.nextdoor { --heat: var(--heat-hot); }
+.close { --heat: var(--heat-warm); }
+.warm { --heat: var(--heat-mild); }
+.far { --heat: var(--heat-cool); }
+.distant { --heat: var(--heat-cold); }

@@ -6,7 +6,7 @@ import type { PublicChallenge } from "@/lib/types";
 import { ApiError, fetchChallenge, submitGuess } from "@/lib/api";
 import { formatNumber, formatPuzzleDate, puzzleDate } from "@/lib/daily";
 import { normalizeName } from "@/lib/normalize";
-import { formatDistance } from "@/lib/geo";
+import { COMPASS_WORD, NEXT_DOOR_KM, formatDistance, formatKm, type Compass } from "@/lib/geo";
 import {
   applyGuess,
   computeStats,
@@ -147,12 +147,9 @@ export default function Game({ number }: { number?: number }) {
         entry = { label: res.reveal?.name ?? raw, kind: "correct" };
         setFeedback(null);
       } else if (v.kind === "wrong") {
-        entry = { label: v.name, kind: "wrong", sameCountry: v.sameCountry };
+        entry = { label: v.name, kind: "wrong", sameCountry: v.sameCountry, distanceKm: v.distanceKm, direction: v.direction };
         const last = round.guesses.length + 1 >= 3;
-        setFeedback({
-          tone: v.sameCountry ? "warm" : "miss",
-          text: `Not ${v.name}.${v.sameCountry ? " Right country, though." : ""}${last ? "" : " Pulling back…"}`,
-        });
+        setFeedback({ tone: "miss", text: missLine(v.name, v.distanceKm, v.direction, v.sameCountry, last) });
       } else {
         entry = { label: "Skipped", kind: "pass" };
         setFeedback({ tone: "miss", text: round.guesses.length + 1 >= 3 ? "Skipped." : "Pulling back…" });
@@ -305,6 +302,15 @@ export default function Game({ number }: { number?: number }) {
       <HelpDialog open={helpVisible} onClose={closeHelp} />
     </>
   );
+}
+
+/** "Not Lyon. It's 400 km to the north. Pulling back…" */
+function missLine(name: string, km: number | undefined, dir: Compass | undefined, sameCountry: boolean, last: boolean) {
+  let line = `Not ${name}.`;
+  if (km === 0) line += ` So close: it’s within ${NEXT_DOOR_KM} km.`;
+  else if (km !== undefined && dir) line += ` It’s ${formatKm(km)} to the ${COMPASS_WORD[dir]}${sameCountry ? ", same country" : ""}.`;
+  else if (sameCountry) line += " Right country, though.";
+  return last ? line : `${line} Pulling back…`;
 }
 
 function ErrorState({ code, onRetry }: { code: string; onRetry: () => void }) {

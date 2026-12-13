@@ -23,6 +23,9 @@ interface Props {
 
 const FALLBACK_KEY = "birdbrain:imagery-fallback";
 
+/** After the answer, the live camera climbs this far past the last view to show the city's setting. */
+const REVEAL_CLIMB = 1.6;
+
 function liveBlocked() {
   try {
     return sessionStorage.getItem(FALLBACK_KEY) === "1";
@@ -44,7 +47,7 @@ export default function AerialMap({ camera, images, widths, view, ...rest }: Pro
       <SatelliteMap
         {...rest}
         center={camera.center}
-        zoom={camera.zooms[view]}
+        zoom={rest.reveal ? camera.zooms[2] - REVEAL_CLIMB : camera.zooms[view]}
         stages={camera.zooms}
         onFail={() => {
           try {

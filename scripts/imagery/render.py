@@ -94,11 +94,12 @@ def pick_scenes(client, center, wide_zoom):
     # the clearest scenes of each tile: the centre's tile first, then the neighbours.
     lng0, lat0, lng1, lat1 = bbox
     tiles = []
-    for fy in (0.5, 0.02, 0.98):
-        for fx in (0.5, 0.02, 0.98):
+    # A 5x5 grid: tiles overlap, and a coarser grid can miss one that only covers a corner.
+    for fy in (0.5, 0.02, 0.98, 0.25, 0.75):
+        for fx in (0.5, 0.02, 0.98, 0.25, 0.75):
             pt = [lng0 + (lng1 - lng0) * fx, lat0 + (lat1 - lat0) * fy]
             for it in client.search(collections=["sentinel-2-c1-l2a"], intersects={"type": "Point", "coordinates": pt},
-                                    datetime="2026-01-01/2026-11-30", max_items=12).items():
+                                    datetime="2026-01-01/2026-11-30", max_items=30).items():
                 code = it.properties.get("grid:code")
                 if code and code not in tiles:
                     tiles.append(code)
@@ -114,6 +115,20 @@ def pick_scenes(client, center, wide_zoom):
             if rank < len(tile_items) and tile_items[rank].id not in seen:
                 seen.add(tile_items[rank].id)
                 items.append(tile_items[rank])
+    def evaluate(scenes):
+        out = []
+        for it in scenes:
+            try:
+                scl = warp(it.assets["scl"].href, t, 96, 20, Resampling.nearest, 1)[0]
+            except Exception as e:  # noqa: BLE001
+                print("  scl fail", it.id, e, file=sys.stderr)
+                continue
+            ok = np.isin(scl, list(BAD_SCL), invert=True)
+            clear = ok.sum() / max(1, (scl != 0).sum())
+            if ok.sum() > 20:
+                out.append((clear, (scl != 0).mean(), it, ok, scl != 0))
+        return out
+
     cands = []
     for it in items[:84]:
         try:
@@ -140,17 +155,40 @@ def pick_scenes(client, center, wide_zoom):
         c = cands.pop(i)
         chosen.append(c)
         need = need - (c[3] & (need > 0))
-    # Make sure every pixel of the widest view has some data, clear or not.
+    # Make sure every pixel of the widest view has at least one clear look, where any scene has one.
+    # (Coverage alone isn't enough: a scene can cover a pixel with nothing but cloud or swath-edge noise.)
     seen = np.zeros((96, 96), bool)
     for c in chosen:
-        seen |= c[4]
-    while cands and len(chosen) < MAX_SCENES + 3 and (~seen).any():
-        g, i = max(((c[4] & ~seen).sum() + 0.001 * c[0], i) for i, c in enumerate(cands))
-        if g < 1:
-            break
-        c = cands.pop(i)
-        chosen.append(c)
-        seen |= c[4]
+        seen |= c[3]
+
+    def fill_gaps(pool, limit):
+        nonlocal seen
+        while pool and len(chosen) < limit and (~seen).any():
+            g, i = max(((c[3] & ~seen).sum() + 0.001 * c[0], i) for i, c in enumerate(pool))
+            if g < 1:
+                break
+            c = pool.pop(i)
+            chosen.append(c)
+            seen |= c[3]
+
+    fill_gaps(cands, MAX_SCENES + 3)
+    # Still a gap? It may sit beyond the swath edge of every orbit tried so far (the nodata filter
+    # above prefers full scenes, which tend to come from one orbit). Try edge scenes from the others.
+    if (~seen).any():
+        from rasterio.warp import transform as reproject_points
+        known = {c[2].id for c in chosen} | {c[2].id for c in cands}
+        gy, gx = np.nonzero(~seen)
+        picks = np.linspace(0, len(gy) - 1, min(4, len(gy))).astype(int)
+        lngs, lats = reproject_points("EPSG:3857", "EPSG:4326",
+                                      [t.c + t.a * (gx[i] + 0.5) for i in picks], [t.f + t.e * (gy[i] + 0.5) for i in picks])
+        extra = []
+        for lng, lat in zip(lngs, lats):
+            for it in search(intersects={"type": "Point", "coordinates": [lng, lat]},
+                             query={"eo:cloud_cover": {"lt": 30}, "view:sun_elevation": {"gt": 25}}, max_items=20):
+                if it.id not in known:
+                    known.add(it.id)
+                    extra.append(it)
+        fill_gaps(evaluate(extra), MAX_SCENES + 6)
     return [c[:3] for c in chosen]
 
 
@@ -159,7 +197,9 @@ def composite(chosen, transform, px):
     for clear, cover, it in chosen:
         rgb = warp(it.assets["visual"].href, transform, px, 10, Resampling.cubic if transform.a < 10 else Resampling.average, 3)
         scl = warp(it.assets["scl"].href, transform, px, 20, Resampling.nearest, 1)[0]
-        ok = np.isin(scl, list(BAD_SCL), invert=True) & (rgb.max(axis=0) > 0)
+        has = (rgb.max(axis=0) > 2) & (scl != 0)  # swath edges hold stray 1s; they are not data
+        rgb = np.where(has[None], rgb, 0)
+        ok = np.isin(scl, list(BAD_SCL), invert=True) & has
         stack.append(rgb.astype(np.float32))
         masks.append(ok)
     stack = np.stack(stack)  # n,3,h,w

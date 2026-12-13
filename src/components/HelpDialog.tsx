@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Pigeon from "./Pigeon";
+import Compass from "./Compass";
 import styles from "./HelpDialog.module.css";
 
 export default function HelpDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -49,7 +50,12 @@ export default function HelpDialog({ open, onClose }: { open: boolean; onClose: 
           </li>
           <li>
             <span className="num">02</span>
-            <p>Type the city. Every wrong guess pulls the camera back to show more of its setting. After one miss you get a rough area; on the last view you can open a bigger clue.</p>
+            <p>Type the city. Every wrong guess pulls the camera back to show more of its setting, and tells you how far off you were and which way to go.</p>
+            <span className={styles.example} aria-label="Example: guessed Madrid, the city is 500 km to the east">
+              <Compass direction="E" distanceKm={500} proximity="close" size={30} />
+              <b>Madrid</b>
+              <span className="num">500 km E</span>
+            </span>
           </li>
           <li>
             <span className="num">03</span>
@@ -59,7 +65,11 @@ export default function HelpDialog({ open, onClose }: { open: boolean; onClose: 
           </li>
         </ol>
 
-        <p className={styles.fine}>Misspelled or unknown names don’t cost a view. A new puzzle lands at midnight Pacific.</p>
+        <p className={styles.fine}>
+          Distances are rounded and the arrow snaps to eight directions, so you still have to think. Skipping gives you a rough area
+          instead, and on the last view you can open a bigger clue. Misspelled or unknown names don’t cost a view. A new puzzle lands at
+          midnight Pacific.
+        </p>
 
         <button type="button" className={styles.go} onClick={onClose} autoFocus>
           Take off

@@ -1,13 +1,15 @@
 import "server-only";
 import type { CityChallenge } from "@/lib/types";
 import { editDistance, normalizeName, typoAllowance } from "@/lib/normalize";
+import { bearingDeg, compassPoint, distanceKm, roundDistanceKm, type Compass } from "@/lib/geo";
+import { GAZETTEER_COORDS } from "./data/coords";
 import { COUNTRIES, GAZETTEER } from "./data/gazetteer";
 import { CITIES } from "./data/cities";
 
 export type Verdict =
   | { kind: "empty" }
   | { kind: "correct" }
-  | { kind: "wrong"; name: string; sameCountry: boolean }
+  | { kind: "wrong"; name: string; sameCountry: boolean; distanceKm?: number; direction?: Compass }
   | { kind: "country"; name: string }
   | { kind: "unknown" };
 
@@ -36,15 +38,19 @@ function canonicalCountry(country: string): string {
 interface KnownCity {
   name: string;
   country: string;
+  /** [lat, lng] */
+  at?: [number, number];
 }
 
 /** Every recognised spelling → the city it names. Challenge cities win collisions. */
 const KNOWN = new Map<string, KnownCity>();
 for (const c of GAZETTEER) {
-  for (const label of [c.name, ...c.aliases]) KNOWN.set(normalizeName(label), { name: c.name, country: c.country });
+  const at = GAZETTEER_COORDS.get(c.name);
+  for (const label of [c.name, ...c.aliases]) KNOWN.set(normalizeName(label), { name: c.name, country: c.country, at });
 }
 for (const c of CITIES) {
-  for (const label of [c.name, ...c.aliases]) KNOWN.set(normalizeName(label), { name: c.name, country: c.country });
+  const at: [number, number] = [c.center[1], c.center[0]];
+  for (const label of [c.name, ...c.aliases]) KNOWN.set(normalizeName(label), { name: c.name, country: c.country, at });
 }
 const KNOWN_KEYS = [...KNOWN.keys()];
 
@@ -63,11 +69,23 @@ function candidates(n: string): string[] {
 }
 
 function wrong(city: KnownCity, target: CityChallenge): Verdict {
-  return {
+  const verdict: Verdict = {
     kind: "wrong",
     name: city.name,
     sameCountry: canonicalCountry(city.country) === canonicalCountry(target.country),
   };
+  if (city.at) {
+    // From the guess toward the answer, rounded so it steers without pinpointing.
+    const answer: [number, number] = [target.center[1], target.center[0]];
+    verdict.distanceKm = roundDistanceKm(distanceKm(city.at, answer));
+    verdict.direction = compassPoint(bearingDeg(city.at, answer));
+  }
+  return verdict;
+}
+
+/** Coordinates the judge knows for a city name, for tests. */
+export function knownCityLocation(name: string): [number, number] | undefined {
+  return KNOWN.get(normalizeName(name))?.at;
 }
 
 export function judgeGuess(target: CityChallenge, rawGuess: string): Verdict {

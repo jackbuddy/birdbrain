@@ -1,10 +1,12 @@
 import type { Continent, PublicChallenge, Reveal } from "./types";
+import type { Compass } from "./geo";
 
 export type GuessVerdict =
   | { kind: "empty" }
   | { kind: "correct" }
   | { kind: "pass" }
-  | { kind: "wrong"; name: string; sameCountry: boolean }
+  /** distanceKm is rounded (0 = under 30 km); direction points from the guess toward the answer. */
+  | { kind: "wrong"; name: string; sameCountry: boolean; distanceKm?: number; direction?: Compass }
   | { kind: "country"; name: string }
   | { kind: "unknown" };
 

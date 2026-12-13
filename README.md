@@ -52,6 +52,7 @@ src/
   app/api/guess        POST → stateless judge; answers only come back once a round ends
   server/data/cities.ts   the curated bank: 97 cities, 20 easy / 32 medium / 45 hard (server-only)
   server/data/gazetteer.ts world cities and countries, used to recognise guesses
+  server/data/coords.ts    approximate coordinates for every gazetteer city, for distance feedback
   server/schedule.ts   deterministic date → three cities
   server/imagery.ts    city → stored image URLs (+ live camera when MapTiler is on)
   server/judge.ts      answer matching (aliases, accents, typos, countries)
@@ -68,7 +69,8 @@ docs/                  how it was built, imagery licensing, deploying
 - **Answer checking.** Matching is case-, accent- and punctuation-insensitive, expands abbreviations (`St.` → saint, `D.C.` → dc) and forgives small typos, but only when the nearest match is the answer and not another known city. A known wrong city costs a view and reports "right country" when it is. An unrecognised word or a country name costs nothing. Duplicate guesses are refused.
 - **Integrity.** Names, aliases and insights never reach the client before a round ends, and guesses are judged on the server. With live imagery on, the client does get each city's centre (the browser must ask MapTiler for those tiles), so a determined player could find it in dev tools. It's a casual game.
 - **Progress.** Kept in `localStorage`, with no accounts. The first play of any puzzle is its permanent record. Replays are stored separately and never change a score or a streak. A streak counts consecutive puzzles completed on their own day.
-- **Hints.** After the first miss, the server returns the city's continent. After the second miss it also sends a bigger clue, which the player opens with a button if they want it. The clue defaults to the country; cities where the country gives the answer away (Singapore, Monaco, Doha…) set their own `clue` instead.
+- **Distance and direction.** A wrong guess that names a known city comes back with how far the answer is from it and which way: a compass needle in the guess log, a rounded distance, and a hot-to-freezing word. The server does the maths (rhumb-line bearing, the way a flat world map reads, so Los Angeles → New York is east; haversine distance) from coordinates in `src/server/data/coords.ts` and the challenge bank's centres. It's deliberately coarse so the game stays a game: the bearing snaps to eight compass points, and distances round to 10 km under 100 km, 50 km under 1,000, 100 km under 3,000 and 250 km beyond; anything under 30 km reads "under 30 km". Two wrong guesses usually triangulate a region, not a city.
+- **Hints.** After the first miss, the server returns the city's continent, shown only when the player has no bearing to go on (they skipped instead of guessing). After the second miss it also sends a bigger clue, which the player opens with a button if they want it. The clue defaults to the country; cities where the country gives the answer away (Singapore, Monaco, Doha…) set their own `clue` instead.
 - **Tiers.** Easy is only the instantly famous: Paris, New York, Los Angeles, Barcelona, Venice, Rio and the like. Medium is well-known cities with a twist; hard is the rest.
 
 ## Brand
