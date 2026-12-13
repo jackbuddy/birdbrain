@@ -10,13 +10,14 @@ const TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? "";
 const STYLE = "mapbox://styles/mapbox/satellite-v9"; // imagery only: no roads, no labels
 
 /**
- * Imagery delivery. "style" loads Mapbox Satellite through the satellite-v9 style
- * (Raster Tiles API, included with GL JS map loads). "tiles" draws the same style
- * through the Static Tiles API, which also works on Mapbox trial accounts, where
- * raster tiles are not yet enabled. "auto" (default) tries "style" first and
- * switches to "tiles" if Mapbox refuses the raster tiles.
+ * Imagery delivery.
+ * "tiles" (default) draws Mapbox Satellite (the satellite-v9 style) through the
+ * Static Tiles API, which works on Mapbox accounts without a payment method.
+ * "style" loads the same imagery through the Raster Tiles API, which is included
+ * with GL JS map loads but needs a payment method on the Mapbox account.
+ * "auto" tries "style" first and switches to "tiles" if raster tiles are refused.
  */
-const IMAGERY = (process.env.NEXT_PUBLIC_MAPBOX_IMAGERY ?? "auto") as "auto" | "style" | "tiles";
+const IMAGERY = (process.env.NEXT_PUBLIC_MAPBOX_IMAGERY ?? "tiles") as "auto" | "style" | "tiles";
 const FALLBACK_KEY = "birdbrain:imagery-fallback";
 
 const ATTRIBUTION =

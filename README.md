@@ -27,15 +27,15 @@ npm run dev                  # http://localhost:3000
 
 ### Imagery
 
-Imagery is **Mapbox Satellite**, rendered with Mapbox GL JS and locked to a north-up, top-down camera. Players can't pan or zoom. The `satellite-v9` style is imagery only, with no roads or labels. Attribution (the Mapbox logo, plus © Mapbox, © OpenStreetMap, © Maxar and "Improve this map") stays visible as Mapbox requires.
+Imagery is **Mapbox Satellite** (the `satellite-v9` style: imagery only, no roads or labels), rendered with Mapbox GL JS and locked to a north-up, top-down camera that players can't pan or zoom. Attribution (the Mapbox logo, plus © Mapbox, © OpenStreetMap, © Maxar and "Improve this map") stays visible as Mapbox requires.
 
-There are two ways to deliver the same imagery:
+`NEXT_PUBLIC_MAPBOX_IMAGERY` picks how the imagery is delivered:
 
-- `style`: the `satellite-v9` style through the Raster Tiles API. Tiles are included with GL JS map loads (free up to 50,000 a month). This is the cheapest way to run at scale.
-- `tiles`: the same style through the **Static Tiles API**, used as a GL JS raster source. It is billed per tile, with a free monthly allowance.
-- `auto`: tries `style` first and switches to `tiles` if Mapbox refuses raster tiles. **Mapbox trial accounts can't use the Raster Tiles API until a payment method is added**, so on a trial account the game runs on Static Tiles. Add billing details to the Mapbox account to get the cheaper path.
+- `tiles` (default): the Static Tiles API, used as a GL JS raster source. It works on a Mapbox account **without a payment method**.
+- `style`: the Raster Tiles API, which is included with GL JS map loads and is much cheaper at scale, but needs a payment method on the Mapbox account.
+- `auto`: tries `style` and falls back to `tiles`.
 
-The results screen shows small thumbnails from the Static Images API.
+**Budget without a payment method.** A Mapbox trial account allows 20,000 Static Tiles requests, 5,000 GL JS map loads and 5,000 Static Images a month. One complete game, measured with every view plus all three reveals, costs about **110 tiles**, so about **180 complete games a month**. Mapbox sends a 12-hour cache header, so refreshes and same-day revisits on one device don't count again. Once the quota is used up, imagery may stop loading until the next month, and players will see the "view clouded over" message.
 
 ## How it works
 
