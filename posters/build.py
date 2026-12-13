@@ -1,0 +1,46 @@
+"""Build Birdbrain's printable posters.
+
+    pip install segno
+    python posters/build.py            # writes posters/posters.html
+    (then print it to PDF; see posters/README.md)
+
+The template marks each QR code as {{QR}} or {{QR fg=#hex bg=#hex}}; this swaps in a real,
+vector QR code for the game's URL so it prints crisply at any size.
+"""
+import os
+import re
+
+import segno
+
+URL = "https://birdbrain-kappa.vercel.app"
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def qr_svg(fg="#17150f", bg="#f8f5ee"):
+    # Q-level error correction: survives scuffs, folds and a bit of tape.
+    qr = segno.make(URL, error="q", micro=False)
+    rows = list(qr.matrix_iter(scale=1, border=0))
+    n = len(rows)
+    quiet = 4  # the four-module margin scanners need
+    path = "".join(f"M{x} {y}h1v1h-1z" for y, row in enumerate(rows) for x, dark in enumerate(row) if dark)
+    return (
+        f'<svg class="qr" viewBox="{-quiet} {-quiet} {n + 2 * quiet} {n + 2 * quiet}" shape-rendering="crispEdges" '
+        f'role="img" aria-label="QR code for {URL}"><rect x="{-quiet}" y="{-quiet}" width="{n + 2 * quiet}" '
+        f'height="{n + 2 * quiet}" fill="{bg}"/><path d="{path}" fill="{fg}"/></svg>'
+    )
+
+
+def main():
+    src = open(os.path.join(HERE, "template.html"), encoding="utf-8").read()
+
+    def swap(m):
+        args = dict(re.findall(r"(\w+)=(#[0-9a-fA-F]{3,8})", m.group(1) or ""))
+        return qr_svg(**args)
+
+    out = re.sub(r"\{\{QR([^}]*)\}\}", swap, src)
+    open(os.path.join(HERE, "posters.html"), "w", encoding="utf-8").write(out)
+    print("wrote posters/posters.html;", segno.make(URL, error="q").designator, "QR code")
+
+
+if __name__ == "__main__":
+    main()
