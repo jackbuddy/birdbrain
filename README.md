@@ -2,6 +2,8 @@
 
 A daily game of aerial observation. Every day there are three cities (easy, medium, hard), each seen straight down through real satellite imagery. A wrong guess pulls the camera back to show more of the city's setting. Name a city on the first view for 3 points, on the second for 2, on the third for 1. A perfect day is 9.
 
+More background: [how it was built](docs/process.md), [imagery and licensing](docs/imagery.md), [deploying](docs/deploying.md).
+
 ## Run it
 
 ```bash
@@ -51,26 +53,27 @@ src/
   server/data/cities.ts   the curated bank: 97 cities, 20 easy / 32 medium / 45 hard (server-only)
   server/data/gazetteer.ts world cities and countries, used to recognise guesses
   server/schedule.ts   deterministic date → three cities
-  server/imagery.ts    city → stored image URLs
-public/imagery/        the stored satellite images
-scripts/imagery/       the script that rendered them from Sentinel-2 data
+  server/imagery.ts    city → stored image URLs (+ live camera when MapTiler is on)
   server/judge.ts      answer matching (aliases, accents, typos, countries)
   lib/daily.ts         America/Los_Angeles calendar, DST-safe reset times
   lib/progress.ts      pure game model: scoring, streaks, share text
   lib/storage.ts       localStorage persistence (first play vs. replays)
-  components/          AerialMap, RoundPanel, RoundTrack, Completion, Archive, …
+  components/          AerialMap (picks SatelliteMap or StoredMap), RoundPanel, RoundTrack, Completion, Pigeon, …
+public/imagery/        stored Sentinel-2 images (the fallback)
+scripts/imagery/       the script that rendered them
+docs/                  how it was built, imagery licensing, deploying
 ```
 
 - **Daily schedule.** Puzzle No. 1 is 2026-12-01. Days roll over at midnight in `America/Los_Angeles`. The schedule never ends: each difficulty pool is reshuffled with a seeded PRNG every time it runs through (every 20 days for easy, 32 for medium, 45 for hard), so a date always gives the same three cities in the same order. Pools are ordered by each city's `slotId` (defaults to its `id`), so **replacing** a city without changing past days means giving the newcomer the old city's id as its `slotId` (Johannesburg does this for Lagos). **Adding or removing** a city changes the shuffle and reorders past puzzles; to grow the bank, pin the published days first (for example, freeze `citiesForNumber` output for numbers up to today).
 - **Answer checking.** Matching is case-, accent- and punctuation-insensitive, expands abbreviations (`St.` → saint, `D.C.` → dc) and forgives small typos, but only when the nearest match is the answer and not another known city. A known wrong city costs a view and reports "right country" when it is. An unrecognised word or a country name costs nothing. Duplicate guesses are refused.
-- **Integrity.** Names, aliases, insights and coordinates never reach the client before a round ends; the client only gets hashed image URLs. Validation happens on the server. It's a casual game, though: someone could still run a reverse image search.
+- **Integrity.** Names, aliases and insights never reach the client before a round ends, and guesses are judged on the server. With live imagery on, the client does get each city's centre (the browser must ask MapTiler for those tiles), so a determined player could find it in dev tools. It's a casual game.
 - **Progress.** Kept in `localStorage`, with no accounts. The first play of any puzzle is its permanent record. Replays are stored separately and never change a score or a streak. A streak counts consecutive puzzles completed on their own day.
 - **Hints.** After the first miss, the server returns the city's continent. After the second miss it also sends a bigger clue, which the player opens with a button if they want it. The clue defaults to the country; cities where the country gives the answer away (Singapore, Monaco, Doha…) set their own `clue` instead.
 - **Tiers.** Easy is only the instantly famous: Paris, New York, Los Angeles, Barcelona, Venice, Rio and the like. Medium is well-known cities with a twist; hard is the rest.
 
 ## Brand
 
-The mascot is a round, slightly baffled pigeon, drawn by hand as SVG in `src/components/Pigeon.tsx` (moods: idle, happy, wow, dizzy). It appears in the header, the favicon (`src/app/icon.svg`), the loading and error states, the results verdict, the help dialog and the 404 page. Colour accents beyond the paper, ink and cobalt base: `--cornflower` (sky, hints, the day's route) and `--purple` (pigeon neck, clues, streak), both defined in `globals.css`.
+The mascot is a round, face-on pigeon with mismatched googly eyes and one unruly feather, drawn by hand as SVG in `src/components/Pigeon.tsx` (moods: idle, happy, wow, dizzy). It appears in the header, the favicon (`src/app/icon.svg`), the loading and error states, the results verdict, the help dialog and the 404 page. Colour accents beyond the paper, ink and cobalt base: `--cornflower` (sky, hints, the day's route) and `--purple` (pigeon neck, clues, streak), both defined in `globals.css`.
 
 ## Curating cities
 
