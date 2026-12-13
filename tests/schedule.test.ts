@@ -99,11 +99,20 @@ describe("city bank", () => {
     }
   });
 
-  it("never sends coordinates or city names to the client before an answer", () => {
-    const json = JSON.stringify(publicChallenge(5));
-    for (const c of citiesForNumber(5)) {
+  it("never sends city names, and sends coordinates only for live imagery", () => {
+    const challenge = publicChallenge(5);
+    const json = JSON.stringify(challenge);
+    citiesForNumber(5).forEach((c, i) => {
       expect(json).not.toContain(c.id);
-      expect(json).not.toContain(String(c.center[0]));
-    }
+      expect(json).not.toContain(c.name);
+      const camera = challenge.rounds[i].camera;
+      if (process.env.NEXT_PUBLIC_MAPTILER_KEY) {
+        expect(camera?.center).toEqual(c.center);
+        expect(camera!.zooms[0]).toBeGreaterThan(camera!.zooms[2]);
+      } else {
+        expect(camera).toBeUndefined();
+        expect(json).not.toContain(String(c.center[0]));
+      }
+    });
   });
 });

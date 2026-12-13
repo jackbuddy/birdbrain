@@ -43,6 +43,13 @@ export interface CityChallenge {
 }
 
 /** What the client is allowed to know about a round before it is answered. */
+/** Where to point the live MapTiler camera. Only sent when live imagery is configured. */
+export interface LiveCamera {
+  center: [number, number];
+  /** Zooms for a 640px-wide viewport, tightest first. */
+  zooms: [number, number, number];
+}
+
 export interface PublicRound {
   index: number;
   difficulty: Difficulty;
@@ -52,6 +59,7 @@ export interface PublicRound {
   thumb: string;
   /** Ground distance across each view, in metres. */
   widths: [number, number, number];
+  camera?: LiveCamera;
 }
 
 export interface PublicChallenge {

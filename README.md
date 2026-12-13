@@ -19,11 +19,14 @@ npm run dev                  # http://localhost:3000
 
 ## Imagery
 
-**No API, no keys, nothing to expire.** Every city's three views are stored WebP images in `public/imagery/` (about 300 KB per city, ~30 MB in all), served as plain static files. The game makes no calls to any map or imagery service, so there is no quota to run out, no account to lapse and no key to leak.
+Two layers, so the game is sharp when it can be and never broken when it can't:
 
-The images were rendered ahead of time from **Copernicus Sentinel-2** satellite data (10 m resolution), which the EU publishes free, full and open: it may be stored, modified and redistributed, commercially or not, as long as it is credited. The credit "Contains modified Copernicus Sentinel data 2022–2026" is shown on the map and on the results screen. Each image is a per-pixel median of several clear scenes (2022–2026) with clouds and shadows masked out, so views are cloud-free and natural-looking. Open sea beyond the satellite's coastal swath is filled with the surrounding water colour.
+1. **Live: MapTiler Satellite** (sub-metre in most cities, so rooftops, trees and cars show). Loaded by the browser straight from MapTiler with the MapTiler SDK, using an imagery-only style. Each page load is one MapTiler map session; the free plan includes 5,000 a month and is for non-commercial use. MapTiler's terms forbid storing, proxying or screenshotting their imagery, so it is never cached on our side. Set `NEXT_PUBLIC_MAPTILER_KEY` to turn it on, and restrict the key to your domains in MapTiler Cloud. Because the browser loads the tiles itself, the client receives each city's centre; a determined player could read it from the network tab.
+2. **Fallback: stored Copernicus Sentinel-2 images** in `public/imagery/` (10 m resolution, so blurrier). Used when there's no key, or when MapTiler refuses the key, runs out of quota, is down or doesn't show the first view within 9 seconds. Once that happens, the tab stays on stored imagery for the rest of the visit. Results-screen thumbnails always come from these.
 
-Image URLs use a hash of the city id (`/imagery/<key>/v1.webp`), and the client never receives coordinates, so neither the URLs nor the API response name the answer.
+The live map library starts downloading alongside the puzzle, and the first view is shown as soon as its tiles arrive (the widest view is fetched first so pull-backs never show blank edges).
+
+Sentinel-2 data is free, full and open: it may be stored, modified and redistributed as long as it is credited. The credit "Contains modified Copernicus Sentinel data 2022–2026" shows on the stored map and the results screen; MapTiler's attribution and logo show on the live map. Each stored image is a per-pixel median of several clear scenes (2022–2026) with clouds and shadows masked out. Stored image URLs use a hash of the city id (`/imagery/<key>/v1.webp`). The live views are 1.7 zoom levels tighter than the stored ones (`LIVE_ZOOM_OFFSET`).
 
 ### Re-rendering or adding cities
 
@@ -75,4 +78,4 @@ Each entry in `src/server/data/cities.ts` has a stable `id`, a name, country, co
 
 ## Deploying
 
-The app is a standard Next.js app and deploys to Vercel (or any Node host) as-is, with no environment variables. Once deployed it has no outside dependencies: the images ship with the site.
+The app is a standard Next.js app and deploys to Vercel (or any Node host). Set `NEXT_PUBLIC_MAPTILER_KEY` in the host's environment before building for live imagery; it is inlined at build time. Without it the site still works on the stored images that ship with it.

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, IBM_Plex_Mono } from "next/font/google";
+import { preconnect } from "react-dom";
 import "./globals.css";
 
 const display = Bricolage_Grotesque({
@@ -27,6 +28,8 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  // Live satellite imagery comes straight from MapTiler; open the connection early.
+  if (process.env.NEXT_PUBLIC_MAPTILER_KEY) preconnect("https://api.maptiler.com", { crossOrigin: "anonymous" });
   return (
     <html lang="en" className={`${display.variable} ${mono.variable}`}>
       <body>{children}</body>

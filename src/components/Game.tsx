@@ -20,6 +20,8 @@ import {
 } from "@/lib/progress";
 import { saveGame, updateSaved, useSaved } from "@/lib/storage";
 import AerialMap from "./AerialMap";
+import { preloadSatellite } from "./SatelliteMap";
+import { MAPTILER_KEY } from "@/lib/imagery";
 import Header from "./Header";
 import HelpDialog from "./HelpDialog";
 import RoundPanel, { type Feedback } from "./RoundPanel";
@@ -44,6 +46,11 @@ export default function Game({ number }: { number?: number }) {
   const [pending, setPending] = useState(false);
   const [widthMeters, setWidthMeters] = useState<number | null>(null);
   const [mapReady, setMapReady] = useState(false);
+
+  // Fetch the (large) map library alongside the puzzle, not after it.
+  useEffect(() => {
+    if (MAPTILER_KEY) preloadSatellite().catch(() => {});
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -253,6 +260,7 @@ export default function Game({ number }: { number?: number }) {
               sceneKey={`${challenge.number}-${roundIndex}`}
               images={roundData.images}
               widths={roundData.widths}
+              camera={roundData.camera}
               view={shownView}
               reveal={!playing}
               label={

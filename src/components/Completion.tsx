@@ -4,7 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import type { PublicChallenge } from "@/lib/types";
 import { formatNumber } from "@/lib/daily";
-import { IMAGERY_CREDIT, IMAGERY_CREDIT_HREF } from "@/lib/imagery";
+import { IMAGERY_CREDIT, IMAGERY_CREDIT_HREF, MAPTILER_KEY } from "@/lib/imagery";
 import {
   MAX_SCORE,
   VIEWS_PER_ROUND,
@@ -124,6 +124,14 @@ export default function Completion({ game, challenge, stats, isToday, isReplay, 
         </ol>
         <p className={styles.attribution}>
           Imagery:{" "}
+          {MAPTILER_KEY && (
+            <>
+              <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noreferrer">
+                © MapTiler
+              </a>
+              {" · "}
+            </>
+          )}
           <a href={IMAGERY_CREDIT_HREF} target="_blank" rel="noreferrer">
             {IMAGERY_CREDIT}
           </a>
