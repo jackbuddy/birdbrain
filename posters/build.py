@@ -12,7 +12,7 @@ import re
 
 import segno
 
-URL = "https://birdbrain-kappa.vercel.app"
+URL = "https://birdbraingame.vercel.app"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -38,6 +38,10 @@ def main():
         return qr_svg(**args)
 
     out = re.sub(r"\{\{QR([^}]*)\}\}", swap, src)
+    # Shorthands: the wordmark (both i's dotted with a cobalt eye) and a camera frame's corner marks.
+    out = out.replace("{{WM}}", '<span class="wm">b<span class="i">ı</span>rdbra<span class="i">ı</span>n</span>')
+    out = out.replace("{{CORNERS}}", '<i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>')
+    out = out.replace("{{HOST}}", URL.removeprefix("https://"))
     open(os.path.join(HERE, "posters.html"), "w", encoding="utf-8").write(out)
     print("wrote posters/posters.html;", segno.make(URL, error="q").designator, "QR code")
 

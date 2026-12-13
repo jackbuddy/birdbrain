@@ -16,11 +16,9 @@
     --rule: rgba(23, 21, 15, 0.16);
     --cobalt: #2337ff;
     --cornflower: #6c8fe0;
+    --cornflower-deep: #3f63bf;
     --cornflower-wash: #e4eafa;
     --purple: #8a72b8;
-    --purple-wash: #ece6f5;
-    --heat-hot: #d9482b;
-    --heat-warm: #d08a10;
     --sans: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
     --mono: "IBM Plex Mono", ui-monospace, monospace;
   }
@@ -36,291 +34,421 @@
   html.single body { padding: 0; display: block; }
   html.single .page { box-shadow: none; }
 
-  .page {
-    position: relative;
-    width: 8.5in;
-    height: 11in;
-    overflow: hidden;
-    background: var(--paper);
-    page-break-after: always;
-    break-after: page;
-  }
+  .page { position: relative; width: 8.5in; height: 11in; overflow: hidden; background: var(--paper); break-after: page; page-break-after: always; }
   /* Everything that matters stays 0.5in in from the edge, clear of home-printer margins. */
   .safe { position: absolute; inset: 0.5in; }
 
   .mono { font-family: var(--mono); letter-spacing: 0.08em; text-transform: uppercase; font-size: 9pt; font-weight: 500; }
+  .soft { color: var(--ink-soft); }
   .qr { display: block; width: 100%; height: auto; }
+  .display { font-weight: 800; font-stretch: 85%; letter-spacing: -0.045em; line-height: 0.92; margin: 0; }
+  .lede { font-size: 13pt; line-height: 1.35; color: var(--ink-soft); margin: 0.14in 0 0; }
 
-  /* The wordmark: both i's dotted with a cobalt eye. */
   .wm { font-family: var(--sans); font-weight: 800; font-stretch: 85%; letter-spacing: -0.045em; line-height: 1; display: inline-flex; align-items: baseline; }
   .wm .i { position: relative; display: inline-block; }
   .wm .i::after { content: ""; position: absolute; left: 50%; top: 0.04em; width: 0.2em; height: 0.2em; border-radius: 50%; background: var(--cobalt); transform: translateX(-50%); }
+  .lede .wm { font-size: 1.25em; vertical-align: -1pt; color: var(--ink); }
 
-  .display { font-weight: 800; font-stretch: 85%; letter-spacing: -0.045em; line-height: 0.92; margin: 0; }
+  .top { display: flex; justify-content: space-between; align-items: baseline; }
+  .top .wm { font-size: 24pt; }
 
   /* Camera frame furniture, as in the game. */
   .frame { position: relative; overflow: hidden; background: #6f6b5e; }
-  .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-  .corner { position: absolute; width: 0.32in; height: 0.32in; border: 0 solid rgba(255,255,255,0.92); }
-  .corner.tl { top: 0.2in; left: 0.2in; border-top-width: 2pt; border-left-width: 2pt; }
-  .corner.tr { top: 0.2in; right: 0.2in; border-top-width: 2pt; border-right-width: 2pt; }
-  .corner.bl { bottom: 0.2in; left: 0.2in; border-bottom-width: 2pt; border-left-width: 2pt; }
-  .corner.br { bottom: 0.2in; right: 0.2in; border-bottom-width: 2pt; border-right-width: 2pt; }
-  .chip { position: absolute; background: rgba(23,21,15,0.78); color: var(--paper-bright); padding: 4pt 7pt; font-family: var(--mono); font-size: 8pt; letter-spacing: 0.1em; text-transform: uppercase; display: flex; align-items: center; gap: 7pt; }
+  .frame > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .corner { position: absolute; width: 0.3in; height: 0.3in; border: 0 solid rgba(255,255,255,0.92); }
+  .corner.tl { top: 0.18in; left: 0.18in; border-top-width: 2pt; border-left-width: 2pt; }
+  .corner.tr { top: 0.18in; right: 0.18in; border-top-width: 2pt; border-right-width: 2pt; }
+  .corner.bl { bottom: 0.18in; left: 0.18in; border-bottom-width: 2pt; border-left-width: 2pt; }
+  .corner.br { bottom: 0.18in; right: 0.18in; border-bottom-width: 2pt; border-right-width: 2pt; }
+  .small .corner { width: 0.15in; height: 0.15in; }
+  .small .corner.tl { top: 0.09in; left: 0.09in; } .small .corner.tr { top: 0.09in; right: 0.09in; }
+  .small .corner.bl { bottom: 0.09in; left: 0.09in; } .small .corner.br { bottom: 0.09in; right: 0.09in; }
+  .chip { position: absolute; background: rgba(23,21,15,0.78); color: var(--paper-bright); padding: 4pt 7pt; font-family: var(--mono); font-size: 8pt; letter-spacing: 0.1em; text-transform: uppercase; display: flex; align-items: center; gap: 7pt; white-space: nowrap; }
+  .chip.tl { top: 0.3in; left: 0.52in; }
+  .chip.bc { bottom: 0.28in; left: 50%; transform: translateX(-50%); }
   .scalebar { width: 22pt; height: 5pt; border: 1.2pt solid currentColor; border-top: 0; }
 
-  .url { font-family: var(--mono); font-size: 8.5pt; letter-spacing: 0.02em; color: var(--ink-soft); }
+  /* The call to action: a QR code with a caption, same everywhere. */
+  .cta { display: grid; gap: 6pt; justify-items: center; }
+  .cta .cap { font-family: var(--mono); font-size: 8.5pt; letter-spacing: 0.06em; text-transform: uppercase; text-align: center; }
+
+  .split { display: grid; grid-template-columns: 1fr 1.6in; gap: 0.4in; align-items: end; }
+  .foot { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--rule); padding-top: 6pt; }
+  .hf .split { bottom: 0.32in !important; }
   .credit { font-family: var(--mono); font-size: 6.5pt; letter-spacing: 0.04em; color: var(--ink-soft); }
-  .flip { display: inline-block; transform: rotate(180deg); }
 
-  /* ---------- 1 · Which city is this? ---------- */
-  .p1 .top { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 0.16in; }
-  .p1 .top .wm { font-size: 24pt; }
-  .p1 .frame { width: 7.5in; height: 6.25in; }
-  .p1 .frame img { object-position: 50% 46%; }
-  .p1 .body { display: grid; grid-template-columns: 1fr 1.7in; gap: 0.35in; align-items: end; margin-top: 0.3in; }
+  /* ---------- 1 · Which city is this? (Venice) ---------- */
+  .p1 .frame { margin-top: 0.16in; width: 7.5in; height: 6.25in; }
+  .p1 .frame > img { object-position: 50% 46%; }
+  .p1 .split { margin-top: 0.3in; }
   .p1 h1 { font-size: 54pt; }
-  .p1 .lede { margin: 0.14in 0 0; font-size: 12.5pt; line-height: 1.35; color: var(--ink-soft); max-width: 4.6in; }
-  .p1 .scan { display: grid; gap: 6pt; }
-  .p1 .foot { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--rule); padding-top: 7pt; }
+  .p1 .lede { max-width: 4.6in; font-size: 12.5pt; }
 
-  /* ---------- 2 · Three looks ---------- */
-  .p2 { background: var(--paper-bright); }
-  .p2 .kicker { color: var(--cobalt); }
-  .p2 h1 { font-size: 112pt; margin-top: 0.16in; }
-  .p2 .lede { margin: 0.24in 0 0; font-size: 16pt; line-height: 1.35; max-width: 5.4in; color: var(--ink-soft); }
-  .p2 .views { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.18in; margin-top: 0.75in; }
-  .p2 .views .frame { aspect-ratio: 1; }
-  .p2 .views .corner { width: 0.16in; height: 0.16in; }
-  .p2 .views .corner.tl { top: 0.1in; left: 0.1in; } .p2 .views .corner.tr { top: 0.1in; right: 0.1in; }
-  .p2 .views .corner.bl { bottom: 0.1in; left: 0.1in; } .p2 .views .corner.br { bottom: 0.1in; right: 0.1in; }
-  .p2 .cap { display: flex; justify-content: space-between; margin-top: 7pt; }
-  .p2 .cap b { font-family: var(--sans); font-size: 15pt; letter-spacing: -0.01em; text-transform: none; font-weight: 800; }
-  .p2 .cap span { color: var(--ink-soft); }
-  .p2 .pips { display: inline-flex; gap: 3pt; vertical-align: 1pt; margin-right: 5pt; }
-  .p2 .pips i { width: 7pt; height: 7pt; border: 1.2pt solid var(--rule); }
-  .p2 .pips i.on { background: var(--cobalt); border-color: var(--cobalt); }
-  .p2 .bottom { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1.55in; gap: 0.4in; align-items: end; }
-  .p2 .reveal { font-size: 30pt; font-weight: 800; font-stretch: 85%; letter-spacing: -0.035em; line-height: 1; margin: 0; }
-  .p2 .reveal em { font-style: normal; color: var(--cobalt); }
-  .p2 .meta { margin-top: 0.22in; display: flex; gap: 0.3in; align-items: baseline; }
+  /* ---------- 2 · Which city is this? (full-bleed desert city) ---------- */
+  .p2 .bleed { position: absolute; left: 0; top: 0; width: 8.5in; height: 7.3in; }
+  .p2 .bleed .corner.tl, .p2 .bleed .corner.tr { top: 0.6in; }
+  .p2 .bleed .corner.tl, .p2 .bleed .corner.bl { left: 0.6in; }
+  .p2 .bleed .corner.tr, .p2 .bleed .corner.br { right: 0.6in; }
+  .p2 .bleed .corner.bl, .p2 .bleed .corner.br { bottom: 0.35in; }
+  .p2 .bleed .chip.tl { top: 0.72in; left: 0.95in; }
+  .p2 .bleed .chip.bc { bottom: 0.45in; }
+  .p2 .brand { position: absolute; top: 0.68in; right: 1.02in; background: var(--paper-bright); padding: 6pt 9pt 5pt; }
+  .p2 .brand .wm { font-size: 18pt; }
+  .p2 .below { position: absolute; left: 0.5in; right: 0.5in; top: 7.7in; }
+  .p2 h1 { font-size: 58pt; }
+  .p2 .hint { margin: 0.14in 0 0; font-size: 15pt; font-weight: 600; color: var(--ink-soft); }
+  .p2 .hint b { color: var(--ink); }
 
-  /* ---------- 3 · Wrong is useful ---------- */
-  .p3 { background: var(--paper); }
-  .p3 .dial { position: absolute; right: -1.2in; top: -0.9in; width: 6.8in; height: 6.8in; }
-  .p3 .text { position: absolute; left: 0; top: 4.15in; width: 7.5in; }
-  .p3 h1 { font-size: 96pt; }
-  .p3 .lede { margin: 0.2in 0 0; font-size: 14pt; line-height: 1.35; max-width: 4.9in; color: var(--ink-soft); }
-  .p3 .log { position: absolute; left: 0; bottom: 0; width: 4.9in; display: grid; gap: 6pt; }
-  .p3 .row { display: grid; grid-template-columns: 0.42in 1fr auto; gap: 12pt; align-items: center; padding: 7pt 12pt 7pt 8pt; background: var(--paper-bright); box-shadow: inset 0 0 0 1px var(--rule); }
-  .p3 .row .name { font-weight: 800; font-size: 14pt; letter-spacing: -0.01em; }
-  .p3 .row .sub { font-size: 9pt; font-weight: 700; }
-  .p3 .row .dist { text-align: right; font-family: var(--mono); font-size: 12pt; font-weight: 600; }
-  .p3 .row .dist small { display: block; font-size: 8pt; letter-spacing: 0.1em; color: var(--ink-soft); font-weight: 500; }
-  .p3 .row.next { background: none; box-shadow: none; border: 1.5pt solid var(--ink); }
-  .p3 .row.next .name { color: var(--ink-soft); font-weight: 600; }
-  .p3 .slot { width: 0.36in; height: 0.36in; border-radius: 50%; border: 1.5pt solid var(--cobalt); display: grid; place-items: center; font-family: var(--mono); font-size: 9pt; color: var(--cobalt); }
-  .p3 .scan { position: absolute; right: 0; bottom: 0; width: 1.7in; display: grid; gap: 6pt; }
-  .p3 .answer { position: absolute; left: 0; top: 0; }
+  /* ---------- 3 · You've heard of this city ---------- */
+  .p3 { background: var(--paper-bright); }
+  .p3 .frame { width: 7.5in; height: 6.6in; margin-top: 0.16in; }
+  .p3 h1 { font-size: 46pt; line-height: 0.96; }
+  .p3 h1 span { display: block; }
+  .p3 h1 .c { color: var(--cobalt); }
+  .p3 .split { margin-top: 0.32in; }
 
-  /* ---------- 4 · Pigeon ---------- */
+  /* ---------- 4 · Window seat ---------- */
   .p4 { background: var(--cornflower-wash); }
-  .p4 .bird { position: absolute; left: 50%; top: 0.35in; width: 5.6in; transform: translateX(-50%); }
-  .p4 .text { position: absolute; left: 0; right: 0; top: 5.95in; border-top: 1.5pt solid var(--ink); padding-top: 0.22in; }
-  .p4 h1 { font-size: 46pt; line-height: 0.98; max-width: 7.2in; }
-  .p4 .punch { margin: 0.2in 0 0; font-size: 46pt; font-weight: 800; font-stretch: 85%; letter-spacing: -0.045em; line-height: 0.98; color: var(--purple); }
-  .p4 .bottom { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1.45in; gap: 0.4in; align-items: end; }
-  .p4 .what { font-size: 13pt; line-height: 1.35; margin: 0 0 6pt; max-width: 4.4in; }
-  .p4 .what .wm { font-size: 17pt; vertical-align: -1pt; }
+  .p4 .window { position: absolute; left: 50%; top: 0.05in; transform: translateX(-50%); width: 5.3in; height: 6.7in; border-radius: 2.65in; padding: 0.34in; background: linear-gradient(160deg, #fbfaf6, #dcd8cd); box-shadow: 0 0.18in 0.4in -0.15in rgba(23,21,15,0.35), inset 0 0 0 1px rgba(23,21,15,0.12); }
+  .p4 .pane { position: relative; width: 100%; height: 100%; border-radius: 2.3in; overflow: hidden; box-shadow: inset 0 0.06in 0.2in rgba(0,0,0,0.45); }
+  .p4 .pane img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 55% 50%; }
+  .p4 .shade { position: absolute; left: 0; right: 0; top: 0; height: 21%; background: linear-gradient(#efece4, #e2ddd1); box-shadow: 0 2pt 6pt rgba(0,0,0,0.25); }
+  .p4 .shade::after { content: ""; position: absolute; left: 50%; bottom: 7pt; width: 0.7in; height: 5pt; border-radius: 3pt; background: rgba(23,21,15,0.25); transform: translateX(-50%); }
+  .p4 .glare { position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 38%); pointer-events: none; }
+  .p4 .text { position: absolute; left: 0; right: 0; top: 7.1in; }
+  .p4 .kicker { color: var(--cornflower-deep); }
+  .p4 h1 { font-size: 70pt; margin-top: 0.06in; }
+  .p4 .split { position: absolute; left: 0; right: 0; bottom: 0; grid-template-columns: 1fr 1.35in; }
+  .p4 .lede { margin: 0 0 4pt; max-width: 4.6in; }
 
-  /* ---------- 5 · Tear-off ---------- */
-  .p5 .head { position: absolute; left: 0; right: 0; top: 0; }
-  .p5 .head .mono { color: var(--ink-soft); }
-  .p5 h1 { font-size: 92pt; margin-top: 0.2in; }
-  .p5 h1 span { display: block; }
-  .p5 h1 .c { color: var(--cobalt); }
-  .p5 .nest { position: absolute; right: 0; top: 0; width: 1.5in; height: 1.5in; }
-  .p5 .nest i { position: absolute; left: 50%; top: 50%; border: 1.5pt solid var(--ink); transform: translate(-50%, -50%); }
-  .p5 .nest i:nth-child(1) { width: 0.36in; height: 0.36in; }
-  .p5 .nest i:nth-child(2) { width: 0.86in; height: 0.86in; opacity: 0.5; }
-  .p5 .nest i:nth-child(3) { width: 1.46in; height: 1.46in; opacity: 0.25; }
-  .p5 .nest b { position: absolute; left: 50%; top: 50%; width: 7pt; height: 7pt; border-radius: 50%; background: var(--cobalt); transform: translate(-50%, -50%); }
-  .p5 .facts { position: absolute; left: 0; right: 0; top: 4.85in; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1.5pt solid var(--ink); }
-  .p5 .facts div { padding: 10pt 12pt 0 0; }
-  .p5 .facts b { display: block; font-size: 26pt; font-weight: 800; font-stretch: 85%; letter-spacing: -0.03em; }
-  .p5 .facts span { font-size: 10.5pt; color: var(--ink-soft); }
-  .p5 .tabs { position: absolute; left: 0.5in; right: 0.5in; bottom: 0.4in; height: 3.4in; display: grid; grid-template-columns: repeat(7, 1fr); border-top: 1.2pt dashed var(--ink-soft); }
-  .p5 .tab { position: relative; border-right: 1.2pt dashed var(--ink-soft); display: flex; flex-direction: column; align-items: center; padding: 0.12in 0.08in 0; gap: 0.1in; }
-  .p5 .tab:first-child { border-left: 1.2pt dashed var(--ink-soft); }
-  .p5 .tab .q { width: 0.86in; }
+  /* ---------- 5 · Know it yet? (three views, no reveal) ---------- */
+  .p5 { background: var(--paper-bright); }
+  .p5 .views { margin-top: 0.2in; display: grid; grid-template-columns: 4.9in 2.4in; grid-template-rows: 2.4in 2.4in; gap: 0.1in 0.2in; }
+  .p5 .v1 { grid-row: 1 / 3; }
+  .p5 .chip { bottom: 0.14in; left: 0.14in; }
+  .p5 .v1 .chip { bottom: 0.28in; left: 0.3in; }
+  .p5 .pips { display: inline-flex; gap: 2.5pt; }
+  .p5 .pips i { width: 6pt; height: 6pt; border: 1pt solid rgba(248,245,238,0.6); }
+  .p5 .pips i.on { background: var(--paper-bright); border-color: var(--paper-bright); }
+  .p5 h1 { font-size: 104pt; margin-top: 0.5in; }
+  .p5 .split { position: absolute; left: 0; right: 0; bottom: 0; }
+  .p5 .lede { margin: 0 0 4pt; max-width: 4.8in; }
+
+  /* ---------- 6 · Three points if you know it now ---------- */
+  .p6 .frame { width: 7.5in; height: 5.9in; margin-top: 0.16in; }
+  .p6 .stakes { margin-top: 0.3in; }
+  .p6 .row { display: flex; align-items: center; gap: 0.18in; }
+  .p6 .row + .row { margin-top: 0.12in; }
+  .p6 .sq { display: inline-flex; gap: 4pt; flex: none; }
+  .p6 .sq i { width: 0.2in; height: 0.2in; border: 1.5pt solid var(--rule); }
+  .p6 .sq i.on { background: var(--cobalt); border-color: var(--cobalt); }
+  .p6 .big { font-size: 40pt; }
+  .p6 .small-line { font-size: 24pt; color: var(--ink-soft); }
+  .p6 .split { position: absolute; left: 0; right: 0; bottom: 0.3in; grid-template-columns: 1fr 1.4in; }
+  .p6 .lede { margin: 0 0 4pt; max-width: 4.6in; }
+
+  /* ---------- 7 · The answer's in the details ---------- */
+  .p7 .stage { position: relative; margin-top: 0.16in; width: 7.5in; height: 6.6in; }
+  .p7 .frame.base { position: absolute; left: 0; top: 0; width: 6.3in; height: 6.3in; }
+  .p7 .mark { position: absolute; left: 50%; top: 50%; width: 2.24in; height: 2.24in; transform: translate(-50%, -50%); border: 1.5pt solid #fff; box-shadow: 0 0 0 1pt rgba(0,0,0,0.25); }
+  .p7 .loupe { position: absolute; right: 0; bottom: 0; width: 3.6in; height: 3.6in; border-radius: 50%; overflow: hidden; border: 0.09in solid var(--paper-bright); box-shadow: 0 0.12in 0.3in -0.08in rgba(23,21,15,0.5); }
+  .p7 .loupe img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.12); }
+  .p7 .leader { position: absolute; left: 0; top: 0; width: 7.5in; height: 6.6in; pointer-events: none; }
+  .p7 h1 { font-size: 50pt; margin-top: 0.22in; }
+  .p7 .split { position: absolute; left: 0; right: 0; bottom: 0; }
+  .p7 .lede { margin: 0 0 4pt; max-width: 4.6in; }
+
+  /* ---------- 8 · One is in Europe ---------- */
+  .p8 { background: var(--paper-bright); }
+  .p8 .pair { margin-top: 0.2in; display: grid; grid-template-columns: 1fr 1fr; gap: 0.2in; }
+  .p8 .pair .frame { height: 5.1in; }
+  .p8 .label { position: absolute; top: 0.18in; left: 0.18in; width: 0.42in; height: 0.42in; display: grid; place-items: center; background: var(--paper-bright); font-weight: 800; font-size: 18pt; }
+  .p8 h1 { font-size: 62pt; margin-top: 0.36in; }
+  .p8 h1 span { display: block; }
+  .p8 h1 .c { color: var(--cobalt); }
+  .p8 .split { position: absolute; left: 0; right: 0; bottom: 0; }
+  .p8 .lede { margin: 0 0 4pt; max-width: 4.6in; }
+
+  /* ---------- 9 · How many can you name? ---------- */
+  .p9 h1 { font-size: 46pt; margin-top: 0.18in; }
+  .p9 .grid { margin: 0.2in auto 0; width: 6.5in; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.09in; }
+  .p9 .grid .frame { aspect-ratio: 1; }
+  .p9 .grid .chip { top: 0.1in; left: 0.1in; padding: 3pt 6pt; }
+  .p9 .split { position: absolute; left: 0; right: 0; bottom: 0; grid-template-columns: 1fr 1.25in; }
+  .p9 .lede { margin: 0 0 4pt; }
+
+  /* ---------- 10 · How far can you get? ---------- */
+  .p10 h1 { font-size: 64pt; margin-top: 0.18in; }
+  .p10 .bands { margin-top: 0.26in; display: grid; gap: 0.1in; }
+  .p10 .band { height: 2.05in; }
+  .p10 .band .tier { position: absolute; left: 0.18in; bottom: 0.16in; background: var(--paper-bright); color: var(--ink); padding: 5pt 9pt; display: flex; gap: 10pt; align-items: center; }
+  .p10 .band .tier b { font-size: 16pt; font-weight: 800; font-stretch: 85%; letter-spacing: -0.02em; }
+  .p10 .split { position: absolute; left: 0; right: 0; bottom: 0; grid-template-columns: 1fr 1.3in; }
+  .p10 .lede { margin: 0 0 4pt; max-width: 4.8in; }
+
+  /* ---------- 11 · New cities every midnight ---------- */
+  .p11 { background: var(--paper-bright); }
+  .p11 h1 { font-size: 66pt; margin-top: 0.18in; }
+  .p11 h1 span { display: block; }
+  .p11 .week { margin-top: 0.35in; display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.07in; }
+  .p11 .day .frame { height: 4.8in; }
+  .p11 .day .mono { display: block; margin-top: 6pt; text-align: center; color: var(--ink-soft); }
+  .p11 .split { position: absolute; left: 0; right: 0; bottom: 0; }
+  .p11 .lede { margin: 0 0 4pt; max-width: 4.6in; }
+
+  /* ---------- 12 · The QR code is the view ---------- */
+  .p12 h1 { font-size: 64pt; margin-top: 0.3in; text-align: center; }
+  .p12 .finder { position: relative; margin: 0.5in auto 0; width: 5.6in; height: 5.6in; background: var(--paper-bright); }
+  .p12 .finder .corner { border-color: var(--ink); width: 0.5in; height: 0.5in; }
+  .p12 .finder .corner.tl { top: 0; left: 0; border-top-width: 3pt; border-left-width: 3pt; }
+  .p12 .finder .corner.tr { top: 0; right: 0; border-top-width: 3pt; border-right-width: 3pt; }
+  .p12 .finder .corner.bl { bottom: 0; left: 0; border-bottom-width: 3pt; border-left-width: 3pt; }
+  .p12 .finder .corner.br { bottom: 0; right: 0; border-bottom-width: 3pt; border-right-width: 3pt; }
+  .p12 .finder .qrbox { position: absolute; inset: 0.55in; }
+  .p12 .finder .chip { top: -0.12in; left: 0.7in; background: var(--ink); }
+  .p12 .finder .chip.bc { top: auto; bottom: -0.12in; left: 50%; }
+  .p12 .under { margin-top: 0.42in; text-align: center; }
+  .p12 .under p { margin: 0.1in 0 0; font-size: 13pt; color: var(--ink-soft); }
+  .p12 .foot { justify-content: center; border: 0; }
+  .p12 .foot .wm { font-size: 26pt; }
+
+  /* ---------- 13 · Tear-off flyer ---------- */
+  .p13 h1 { font-size: 92pt; margin-top: 0.2in; }
+  .p13 h1 span { display: block; }
+  .p13 h1 .c { color: var(--cobalt); }
+  .p13 .nest { position: absolute; right: 0; top: 0; width: 1.5in; height: 1.5in; }
+  .p13 .nest i { position: absolute; left: 50%; top: 50%; border: 1.5pt solid var(--ink); transform: translate(-50%, -50%); }
+  .p13 .nest i:nth-child(1) { width: 0.36in; height: 0.36in; }
+  .p13 .nest i:nth-child(2) { width: 0.86in; height: 0.86in; opacity: 0.5; }
+  .p13 .nest i:nth-child(3) { width: 1.46in; height: 1.46in; opacity: 0.25; }
+  .p13 .nest b { position: absolute; left: 50%; top: 50%; width: 7pt; height: 7pt; border-radius: 50%; background: var(--cobalt); transform: translate(-50%, -50%); }
+  .p13 .facts { position: absolute; left: 0; right: 0; top: 4.85in; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1.5pt solid var(--ink); }
+  .p13 .facts div { padding: 10pt 12pt 0 0; }
+  .p13 .facts b { display: block; font-size: 26pt; font-weight: 800; font-stretch: 85%; letter-spacing: -0.03em; }
+  .p13 .facts span { font-size: 10.5pt; color: var(--ink-soft); }
+  .p13 .tabs { position: absolute; left: 0.5in; right: 0.5in; bottom: 0.4in; height: 3.4in; display: grid; grid-template-columns: repeat(7, 1fr); border-top: 1.2pt dashed var(--ink-soft); }
+  .p13 .tab { position: relative; border-right: 1.2pt dashed var(--ink-soft); display: flex; flex-direction: column; align-items: center; padding: 0.12in 0.08in 0; }
+  .p13 .tab:first-child { border-left: 1.2pt dashed var(--ink-soft); }
+  .p13 .tab .q { width: 0.86in; }
   /* Rotate the label as one block, so the wordmark's dots stay over their i's. */
-  .p5 .tab .v { position: absolute; left: 50%; top: 2.24in; transform: translate(-50%, -50%) rotate(-90deg); display: flex; gap: 8pt; align-items: baseline; white-space: nowrap; }
-  .p5 .tab .v .wm { font-size: 20pt; }
-  .p5 .tab .v .mono { font-size: 6.5pt; color: var(--ink-soft); letter-spacing: 0.06em; }
-  .p5 .cutnote { position: absolute; right: 0.5in; bottom: 3.87in; color: var(--ink-soft); font-size: 7pt; }
-
-  /* ---------- 6 · 9/9 is showing off ---------- */
-  .p6 { background: var(--ink); color: var(--paper-bright); }
-  .p6 .top { display: flex; justify-content: space-between; align-items: baseline; }
-  .p6 .top .wm { font-size: 24pt; color: var(--paper-bright); }
-  .p6 .top .mono { color: rgba(248,245,238,0.6); }
-  .p6 .card { margin-top: 0.85in; width: 5.2in; padding: 0.4in 0.45in; border: 1px solid rgba(248,245,238,0.18); transform: rotate(-3deg); transform-origin: left top; }
-  .p6 .card .r { display: flex; justify-content: space-between; align-items: center; padding: 0.11in 0; font-size: 20pt; font-weight: 600; }
-  .p6 .sq { display: flex; gap: 7pt; }
-  .p6 .sq i { width: 0.42in; height: 0.42in; border: 2pt solid rgba(248,245,238,0.4); }
-  .p6 .sq i.on { background: var(--cornflower); border-color: var(--cornflower); }
-  .p6 .card .tot { margin-top: 0.12in; padding-top: 0.16in; border-top: 1px solid rgba(248,245,238,0.18); display: flex; justify-content: space-between; align-items: baseline; }
-  .p6 .card .tot b { font-family: var(--mono); font-size: 30pt; font-weight: 500; letter-spacing: 0; }
-  .p6 .card .tot .mono { color: rgba(248,245,238,0.55); }
-  .p6 h1 { position: absolute; left: 0; bottom: 2.1in; font-size: 74pt; }
-  .p6 h1 span { display: block; }
-  .p6 h1 .dim { color: var(--cornflower); }
-  .p6 .bottom { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1.45in; gap: 0.4in; align-items: end; }
-  .p6 .bottom p { margin: 0 0 4pt; font-size: 12.5pt; line-height: 1.35; color: rgba(248,245,238,0.75); max-width: 4.4in; }
-  .p6 .pad { background: var(--paper-bright); padding: 0.06in; }
-  .p6 .url { color: rgba(248,245,238,0.6); }
+  .p13 .tab .v { position: absolute; left: 50%; top: 2.24in; transform: translate(-50%, -50%) rotate(-90deg); display: flex; gap: 8pt; align-items: baseline; white-space: nowrap; }
+  .p13 .tab .v .wm { font-size: 20pt; }
+  .p13 .tab .v .mono { font-size: 6.5pt; color: var(--ink-soft); letter-spacing: 0.06em; }
+  .p13 .cutnote { position: absolute; right: 0.5in; bottom: 3.87in; color: var(--ink-soft); font-size: 7pt; }
 </style>
 </head>
 <body>
 
-<!-- 1 · The poster is the puzzle -->
+<!-- 1 · Which city is this? An unlabelled lagoon city -->
 <section class="page p1" id="p1"><div class="safe">
-  <div class="top">
-    <span class="wm">b<span class="i">ı</span>rdbra<span class="i">ı</span>n</span>
-    <span class="mono">Name the city from above</span>
-  </div>
+  <div class="top">{{WM}}<span class="mono">Name the city from above</span></div>
   <div class="frame">
-    <img src="img/venice-v2.webp" alt="">
-    <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
-    <span class="chip" style="top:0.32in;left:0.56in">View 2/3</span>
-    <span class="chip" style="bottom:0.3in;left:50%;transform:translateX(-50%)"><i class="scalebar"></i>8 km across</span>
+    <img src="img/venice-it-v2.jpg" alt="">{{CORNERS}}
+    <span class="chip tl">View 2/3</span>
+    <span class="chip bc"><i class="scalebar"></i>8 km across</span>
   </div>
-  <div class="body">
+  <div class="split">
     <div>
       <h1 class="display">Which city<br>is this?</h1>
       <p class="lede">No map, no labels, no zooming. Three cities a day, each seen straight down from the sky. Every wrong guess pulls the camera back.</p>
     </div>
-    <div class="scan">
-      {{QR}}
-      <span class="mono" style="text-align:center">Scan to play today’s three</span>
-    </div>
+    <div class="cta">{{QR}}<span class="cap">Scan to play today’s three</span></div>
   </div>
-  <div class="foot">
-    <span class="credit">Image: contains modified Copernicus Sentinel data 2026</span>
-    <span class="credit flip">Venice, Italy. That was the easy one.</span>
-  </div>
+  <div class="foot"><span class="credit">Image: contains modified Copernicus Sentinel data 2026</span><span class="credit">{{HOST}}</span></div>
 </div></section>
 
-<!-- 2 · How it works, shown not told -->
-<section class="page p2" id="p2"><div class="safe">
-  <span class="mono kicker">How it works</span>
-  <h1 class="display">Three looks.</h1>
-  <p class="lede">Each one wider than the last. Name the city on the first and it’s worth three points. Wait for the third and it’s worth one.</p>
-  <div class="views">
-    <figure style="margin:0">
-      <div class="frame"><img src="img/amsterdam-v1.webp" alt=""><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i></div>
-      <div class="cap mono"><b>View 1</b><span><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>3 pts</span></div>
-      <div class="cap mono"><span>2.6 km across</span></div>
-    </figure>
-    <figure style="margin:0">
-      <div class="frame"><img src="img/amsterdam-v2.webp" alt=""><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i></div>
-      <div class="cap mono"><b>View 2</b><span><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>2 pts</span></div>
-      <div class="cap mono"><span>8 km across</span></div>
-    </figure>
-    <figure style="margin:0">
-      <div class="frame"><img src="img/amsterdam-v3.webp" alt=""><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i></div>
-      <div class="cap mono"><b>View 3</b><span><span class="pips"><i class="on"></i><i></i><i></i></span>1 pt</span></div>
-      <div class="cap mono"><span>24 km across</span></div>
-    </figure>
+<!-- 2 · Which city is this? Full-bleed desert city -->
+<section class="page p2" id="p2">
+  <div class="frame bleed">
+    <img src="img/cairo-eg-v2.jpg" alt="">{{CORNERS}}
+    <span class="chip tl">View 2/3</span>
+    <span class="chip bc"><i class="scalebar"></i>12 km across</span>
   </div>
-  <div class="bottom">
+  <div class="brand">{{WM}}</div>
+  <div class="below split">
     <div>
-      <p class="reveal">This one’s Amsterdam.<br><em>Tomorrow’s isn’t.</em></p>
-      <div class="meta">
-        <span class="wm" style="font-size:20pt">b<span class="i">ı</span>rdbra<span class="i">ı</span>n</span>
-        <span class="mono" style="color:var(--ink-soft)">New cities every midnight, Pacific</span>
-      </div>
-      <p class="credit" style="margin:0.14in 0 0">Images: contains modified Copernicus Sentinel data 2022–2026</p>
+      <h1 class="display">Which city<br>is this?</h1>
+      <p class="hint">Hint: it’s <b>not</b> Las Vegas.</p>
     </div>
-    <div style="display:grid;gap:6pt">{{QR bg=#f8f5ee}}<span class="url" style="text-align:center">Scan to play</span></div>
+    <div class="cta">{{QR}}<span class="cap">Guess it here</span></div>
   </div>
-</div></section>
+  <div class="safe" style="top:auto;height:0.2in"><div class="foot" style="bottom:-0.05in"><span class="credit">Image: contains modified Copernicus Sentinel data 2022–2026</span><span class="credit">{{HOST}}</span></div></div>
+</section>
 
-<!-- 3 · The compass feature -->
+<!-- 3 · You've heard of this city -->
 <section class="page p3" id="p3"><div class="safe">
-  <svg class="dial" viewBox="0 0 40 40" aria-hidden="true">
-    <circle cx="20" cy="20" r="18.5" fill="#f8f5ee" stroke="rgba(23,21,15,0.3)" stroke-width="0.22"/>
-    <circle cx="20" cy="20" r="15.2" fill="none" stroke="rgba(23,21,15,0.12)" stroke-width="0.12"/>
-    <path d="M20 3.2v3.6" stroke="#17150f" stroke-width="0.6" stroke-linecap="round"/>
-    <path d="M36.8 20h-2.6M20 36.8v-2.6M3.2 20h2.6" stroke="rgba(23,21,15,0.35)" stroke-width="0.4" stroke-linecap="round"/>
-    <g stroke="rgba(23,21,15,0.25)" stroke-width="0.2" stroke-linecap="round">
-      <path d="M31.9 8.1l-1.3 1.3M31.9 31.9l-1.3-1.3M8.1 31.9l1.3-1.3M8.1 8.1l1.3 1.3"/>
-    </g>
-    <g font-family="IBM Plex Mono, monospace" font-size="1.5" fill="rgba(23,21,15,0.55)" text-anchor="middle" letter-spacing="0.1">
-      <text x="20" y="9.4">N</text><text x="31.2" y="20.5">E</text><text x="20" y="31.8">S</text><text x="8.8" y="20.5">W</text>
-    </g>
-    <g transform="rotate(225 20 20)"><path d="M20 7.5 26 22h-4.2v10h-3.6V22H14z" fill="#d08a10"/></g>
-    <circle cx="20" cy="20" r="1.1" fill="#17150f"/>
-  </svg>
-  <span class="mono answer flip" style="color:var(--ink-soft)">It’s Barcelona.</span>
-  <div class="text">
-    <h1 class="display">Wrong is<br>useful.</h1>
-    <p class="lede">Miss, and Birdbrain tells you how far off you were and which way to go. Two bad guesses can get you there.</p>
+  <div class="top">{{WM}}<span class="mono">Name the city from above</span></div>
+  <div class="frame">
+    <img src="img/new-york-us-v2.jpg" alt="">{{CORNERS}}
+    <span class="chip bc"><i class="scalebar"></i>11 km across</span>
   </div>
-  <div class="log">
-    <div class="row">
-      <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18.5" fill="#f1ece1" stroke="rgba(23,21,15,0.3)" stroke-width="1.2"/><path d="M20 3.5v3.2" stroke="#17150f" stroke-width="2" stroke-linecap="round"/><g transform="rotate(90 20 20)"><path d="M20 7.5 26 22h-4.2v10h-3.6V22H14z" fill="#d08a10"/></g></svg>
-      <div><div class="name">Madrid</div><div class="sub" style="color:var(--heat-warm)">Warm</div></div>
-      <div class="dist">500 km<small>E</small></div>
-    </div>
-    <div class="row">
-      <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18.5" fill="#f1ece1" stroke="rgba(23,21,15,0.3)" stroke-width="1.2"/><path d="M20 3.5v3.2" stroke="#17150f" stroke-width="2" stroke-linecap="round"/><g transform="rotate(225 20 20)"><path d="M20 7.5 26 22h-4.2v10h-3.6V22H14z" fill="#d08a10"/></g></svg>
-      <div><div class="name">Lyon</div><div class="sub" style="color:var(--heat-warm)">Warm</div></div>
-      <div class="dist">550 km<small>SW</small></div>
-    </div>
-    <div class="row next">
-      <span class="slot">3</span>
-      <div><div class="name">Your guess</div></div>
-      <div class="dist" style="color:var(--cobalt);font-size:9pt">1 PT</div>
-    </div>
+  <div class="split">
+    <h1 class="display"><span>You’ve heard of this city.</span><span class="c">Ever seen it like this?</span></h1>
+    <div class="cta">{{QR}}<span class="cap">Name it, then two more</span></div>
   </div>
-  <div class="scan">
-    {{QR}}
-    <span class="wm" style="font-size:19pt;justify-content:center">b<span class="i">ı</span>rdbra<span class="i">ı</span>n</span>
-  </div>
+  <div class="foot"><span class="credit">Image: contains modified Copernicus Sentinel data 2022–2026</span><span class="credit">{{HOST}}</span></div>
 </div></section>
 
-<!-- 4 · The mascot, deadpan -->
-<section class="page p4" id="p4"><div class="safe">
-  <svg class="bird" viewBox="0 0 64 64" aria-hidden="true">
-    <defs><linearGradient id="neck" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a72b8"/><stop offset="1" stop-color="#4f9a8c"/></linearGradient></defs>
-    <path d="M15 64c0-11 7-17 17-17s17 6 17 17z" fill="url(#neck)"/>
-    <path d="M31 12c-1-4 1-7 4.5-7.5-1.6 1.8-1.4 4 .5 6.6z" fill="#8f94a3"/>
-    <circle cx="32" cy="31" r="20" fill="#a9aebd"/>
-    <ellipse cx="18.5" cy="38" rx="3.6" ry="2.2" fill="#f0a3b4" opacity="0.6"/>
-    <ellipse cx="45.5" cy="38" rx="3.6" ry="2.2" fill="#f0a3b4" opacity="0.6"/>
-    <circle cx="24" cy="28" r="7.4" fill="#fff"/><circle cx="41" cy="27.5" r="8.6" fill="#fff"/>
-    <circle cx="26.2" cy="30.2" r="3.4" fill="#24211c"/><circle cx="38.2" cy="24.6" r="3.8" fill="#24211c"/>
-    <path d="M29.6 36.2h5.6l-2.8 5.2z" fill="#f2a33a" stroke="#f2a33a" stroke-width="1.4" stroke-linejoin="round"/>
-    <ellipse cx="32.4" cy="35.6" rx="2.9" ry="1.5" fill="#f7f3ea"/>
-  </svg>
+<!-- 4 · Window seat -->
+<section class="page p4 hf" id="p4"><div class="safe">
+  <div class="window"><div class="pane">
+    <img src="img/rio-de-janeiro-br-v1.jpg" alt="">
+    <div class="shade"></div><div class="glare"></div>
+  </div></div>
   <div class="text">
-    <h1 class="display">Racing pigeons can find their way home from 1,000 km away.</h1>
-    <p class="punch">Ours can’t.</p>
+    <span class="mono kicker">Window seat</span>
+    <h1 class="display">Where are we?</h1>
   </div>
-  <div class="bottom">
-    <p class="what"><span class="wm">b<span class="i">ı</span>rdbra<span class="i">ı</span>n</span> is a daily game: three cities seen from the air, and you name them. Bring your own sense of direction.</p>
-    <div style="display:grid;gap:6pt">{{QR bg=#f8f5ee}}<span class="url" style="text-align:center">Scan to play</span></div>
+  <div class="split">
+    <p class="lede">{{WM}} shows you a city from the air and you name it. Three a day, with fewer points the longer you need.</p>
+    <div class="cta">{{QR}}<span class="cap">Scan to play</span></div>
   </div>
+  <div class="foot"><span class="credit">Image: contains modified Copernicus Sentinel data 2022–2026</span><span class="credit">{{HOST}}</span></div>
 </div></section>
 
-<!-- 5 · Notice-board flyer with tear-off tabs -->
-<section class="page p5" id="p5">
+<!-- 5 · Know it yet? Three views, no reveal -->
+<section class="page p5 hf" id="p5"><div class="safe">
+  <div class="top">{{WM}}<span class="mono">One city · three views</span></div>
+  <div class="views">
+    <div class="frame v1"><img src="img/amsterdam-nl-v1.jpg" alt="">{{CORNERS}}<span class="chip">View 1 <span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span> 3 pts</span></div>
+    <div class="frame small"><img src="img/amsterdam-nl-v2.jpg" alt="">{{CORNERS}}<span class="chip">View 2 · 2 pts</span></div>
+    <div class="frame small"><img src="img/amsterdam-nl-v3.jpg" alt="">{{CORNERS}}<span class="chip">View 3 · 1 pt</span></div>
+  </div>
+  <h1 class="display">Know it yet?</h1>
+  <div class="split">
+    <p class="lede">Every wrong guess pulls the camera back and costs you a point. The answer’s in the game, along with two more cities.</p>
+    <div class="cta">{{QR}}<span class="cap">Find out</span></div>
+  </div>
+  <div class="foot"><span class="credit">Image: contains modified Copernicus Sentinel data 2022–2026</span><span class="credit">{{HOST}}</span></div>
+</div></section>
+
+<!-- 6 · Three points if you know it now -->
+<section class="page p6" id="p6"><div class="safe">
+  <div class="top">{{WM}}<span class="mono">Name the city from above</span></div>
+  <div class="frame">
+    <img src="img/barcelona-es-v2.jpg" alt="">{{CORNERS}}
+    <span class="chip tl">View 1/3</span>
+  </div>
+  <div class="stakes">
+    <div class="row"><span class="sq"><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="display big">3 points if you know it now.</span></div>
+    <div class="row"><span class="sq"><i class="on"></i><i></i><i></i></span><span class="display small-line">1 if you need the wide shot.</span></div>
+  </div>
+  <div class="split">
+    <p class="lede">Three new cities every day. Name each one before the camera pulls back.</p>
+    <div class="cta">{{QR}}<span class="cap">Scan to play</span></div>
+  </div>
+  <div class="foot"><span class="credit">Image: contains modified Copernicus Sentinel data 2022–2026</span><span class="credit">{{HOST}}</span></div>
+</div></section>
+
+<!-- 7 · The answer's in the details -->
+<section class="page p7 hf" id="p7"><div class="safe">
+  <div class="top">{{WM}}<span class="mono">Name the city from above</span></div>
+  <div class="stage">
+    <div class="frame base"><img src="img/cape-town-za-v2.jpg" alt="">{{CORNERS}}<div class="mark"></div></div>
+    <div class="loupe"><img src="img/cape-town-za-v1.jpg" alt=""></div>
+  </div>
+  <h1 class="display">The answer’s<br>in the details.</h1>
+  <div class="split">
+    <p class="lede">A stadium, a harbour wall, the bend of a coast. Spot enough of them and you’ll know the city before the camera pulls back.</p>
+    <div class="cta">{{QR}}<span class="cap">Scan to play</span></div>
+  </div>
+  <div class="foot"><span class="credit">Image: contains modified Copernicus Sentinel data 2022–2026</span><span class="credit">{{HOST}}</span></div>
+</div></section>
+
+<!-- 8 · One is in Europe. One isn't. -->
+<section class="page p8 hf" id="p8"><div class="safe">
+  <div class="top">{{WM}}<span class="mono">Name the city from above</span></div>
+  <div class="pair">
+    <div class="frame"><img src="img/paris-fr-v1.jpg" alt="">{{CORNERS}}<span class="label">A</span></div>
+    <div class="frame"><img src="img/washington-dc-us-v1.jpg" alt="">{{CORNERS}}<span class="label">B</span></div>
+  </div>
+  <h1 class="display"><span>One is in Europe.</span><span class="c">One isn’t.</span></h1>
+  <div class="split">
+    <p class="lede">Both were planned around grand avenues. Can you name them? Then try today’s three.</p>
+    <div class="cta">{{QR}}<span class="cap">Scan to play</span></div>
+  </div>
+  <div class="foot"><span class="credit">Image: contains modified Copernicus Sentinel data 2022–2026</span><span class="credit">{{HOST}}</span></div>
+</div></section>
+
+<!-- 9 · How many can you name? -->
+<section class="page p9 hf" id="p9"><div class="safe">
+  <div class="top">{{WM}}<span class="mono">Name the city from above</span></div>
+  <h1 class="display">How many can you name?</h1>
+  <div class="grid small">
+    <div class="frame"><img src="img/istanbul-tr-v2.jpg" alt="">{{CORNERS}}<span class="chip">01</span></div>
+    <div class="frame"><img src="img/cairo-eg-v2.jpg" alt="" style="object-position:50% 30%">{{CORNERS}}<span class="chip">02</span></div>
+    <div class="frame"><img src="img/valletta-mt-v2.jpg" alt="">{{CORNERS}}<span class="chip">03</span></div>
+    <div class="frame"><img src="img/brasilia-br-v2.jpg" alt="">{{CORNERS}}<span class="chip">04</span></div>
+    <div class="frame"><img src="img/hong-kong-cn-v1.jpg" alt="">{{CORNERS}}<span class="chip">05</span></div>
+    <div class="frame"><img src="img/honolulu-us-v2.jpg" alt="">{{CORNERS}}<span class="chip">06</span></div>
+    <div class="frame"><img src="img/bordeaux-fr-v2.jpg" alt="">{{CORNERS}}<span class="chip">07</span></div>
+    <div class="frame"><img src="img/lisbon-pt-v2.jpg" alt="">{{CORNERS}}<span class="chip">08</span></div>
+    <div class="frame"><img src="img/marrakesh-ma-v2.jpg" alt="">{{CORNERS}}<span class="chip">09</span></div>
+  </div>
+  <div class="split">
+    <p class="lede">Answers aren’t on this poster. Three new cities are in the game every day, and you get three looks at each.</p>
+    <div class="cta">{{QR}}<span class="cap">Scan to play</span></div>
+  </div>
+  <div class="foot"><span class="credit">Image: contains modified Copernicus Sentinel data 2022–2026</span><span class="credit">{{HOST}}</span></div>
+</div></section>
+
+<!-- 10 · How far can you get? -->
+<section class="page p10 hf" id="p10"><div class="safe">
+  <div class="top">{{WM}}<span class="mono">Name the city from above</span></div>
+  <h1 class="display">How far can you get?</h1>
+  <div class="bands">
+    <div class="frame band"><img src="img/new-york-us-v2.jpg" alt="" style="object-position:50% 40%"><span class="tier"><b>Easy</b><span class="mono soft">City 1</span></span></div>
+    <div class="frame band"><img src="img/saint-petersburg-ru-v2.jpg" alt="" style="object-position:50% 35%"><span class="tier"><b>Medium</b><span class="mono soft">City 2</span></span></div>
+    <div class="frame band"><img src="img/abu-dhabi-ae-v2.jpg" alt="" style="object-position:50% 55%"><span class="tier"><b>Hard</b><span class="mono soft">City 3</span></span></div>
+  </div>
+  <div class="split">
+    <p class="lede">Every day starts with a city you’ll probably know and ends with one you probably won’t. A perfect score is nine. Six is very good.</p>
+    <div class="cta">{{QR}}<span class="cap">Scan to play</span></div>
+  </div>
+  <div class="foot"><span class="credit">Image: contains modified Copernicus Sentinel data 2022–2026</span><span class="credit">{{HOST}}</span></div>
+</div></section>
+
+<!-- 11 · New cities every midnight -->
+<section class="page p11 hf" id="p11"><div class="safe">
+  <div class="top">{{WM}}<span class="mono">Name the city from above</span></div>
+  <h1 class="display"><span>New cities</span><span>every midnight.</span></h1>
+  <div class="week">
+    <div class="day"><div class="frame"><img src="img/las-vegas-us-v2.jpg" alt=""></div><span class="mono">Mon</span></div>
+    <div class="day"><div class="frame"><img src="img/bordeaux-fr-v2.jpg" alt="" style="object-position:45% 50%"></div><span class="mono">Tue</span></div>
+    <div class="day"><div class="frame"><img src="img/honolulu-us-v2.jpg" alt="" style="object-position:62% 50%"></div><span class="mono">Wed</span></div>
+    <div class="day"><div class="frame"><img src="img/cairo-eg-v2.jpg" alt="" style="object-position:58% 50%"></div><span class="mono">Thu</span></div>
+    <div class="day"><div class="frame"><img src="img/lisbon-pt-v2.jpg" alt="" style="object-position:62% 50%"></div><span class="mono">Fri</span></div>
+    <div class="day"><div class="frame"><img src="img/hong-kong-cn-v1.jpg" alt=""></div><span class="mono">Sat</span></div>
+    <div class="day"><div class="frame"><img src="img/saint-petersburg-ru-v2.jpg" alt="" style="object-position:40% 50%"></div><span class="mono">Sun</span></div>
+  </div>
+  <div class="split">
+    <p class="lede">Three a day, Pacific time. Miss a day and the archive keeps it for you. Today’s are ready now.</p>
+    <div class="cta">{{QR}}<span class="cap">Play today’s</span></div>
+  </div>
+  <div class="foot"><span class="credit">Image: contains modified Copernicus Sentinel data 2022–2026</span><span class="credit">{{HOST}}</span></div>
+</div></section>
+
+<!-- 12 · The QR code is the view -->
+<section class="page p12" id="p12"><div class="safe">
+  <h1 class="display">Three cities<br>are waiting.</h1>
+  <div class="finder">
+    {{CORNERS}}
+    <span class="chip">View 1/3</span>
+    <div class="qrbox">{{QR bg=#f8f5ee}}</div>
+    <span class="chip bc">Point your camera here</span>
+  </div>
+  <div class="under">
+    <span class="mono">Name the city from above</span>
+    <p>A daily game of aerial photos. Three cities, three looks each, no sign-up.</p>
+  </div>
+  <div class="foot">{{WM}}</div>
+</div></section>
+
+<!-- 13 · Notice-board flyer with tear-off tabs -->
+<section class="page p13" id="p13">
   <div class="safe">
-    <div class="head">
-      <span class="mono">A daily geography game</span>
-      <h1 class="display"><span>Three cities.</span><span>From above.</span><span class="c">Every day.</span></h1>
-    </div>
+    <span class="mono soft">A daily geography game</span>
+    <h1 class="display"><span>Three cities.</span><span>From above.</span><span class="c">Every day.</span></h1>
     <div class="nest" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
     <div class="facts">
       <div><b>3 views</b><span>each one wider than the last</span></div>
@@ -330,40 +458,23 @@
   </div>
   <span class="mono cutnote">Take one</span>
   <div class="tabs">
-    <div class="tab"><div class="q">{{QR bg=#f1ece1}}</div><div class="v"><span class="wm">b<span class="i">ı</span>rdbra<span class="i">ı</span>n</span><span class="mono">scan to play</span></div></div>
-    <div class="tab"><div class="q">{{QR bg=#f1ece1}}</div><div class="v"><span class="wm">b<span class="i">ı</span>rdbra<span class="i">ı</span>n</span><span class="mono">scan to play</span></div></div>
-    <div class="tab"><div class="q">{{QR bg=#f1ece1}}</div><div class="v"><span class="wm">b<span class="i">ı</span>rdbra<span class="i">ı</span>n</span><span class="mono">scan to play</span></div></div>
-    <div class="tab"><div class="q">{{QR bg=#f1ece1}}</div><div class="v"><span class="wm">b<span class="i">ı</span>rdbra<span class="i">ı</span>n</span><span class="mono">scan to play</span></div></div>
-    <div class="tab"><div class="q">{{QR bg=#f1ece1}}</div><div class="v"><span class="wm">b<span class="i">ı</span>rdbra<span class="i">ı</span>n</span><span class="mono">scan to play</span></div></div>
-    <div class="tab"><div class="q">{{QR bg=#f1ece1}}</div><div class="v"><span class="wm">b<span class="i">ı</span>rdbra<span class="i">ı</span>n</span><span class="mono">scan to play</span></div></div>
-    <div class="tab"><div class="q">{{QR bg=#f1ece1}}</div><div class="v"><span class="wm">b<span class="i">ı</span>rdbra<span class="i">ı</span>n</span><span class="mono">scan to play</span></div></div>
+    <div class="tab"><div class="q">{{QR bg=#f1ece1}}</div><div class="v">{{WM}}<span class="mono">scan to play</span></div></div>
+    <div class="tab"><div class="q">{{QR bg=#f1ece1}}</div><div class="v">{{WM}}<span class="mono">scan to play</span></div></div>
+    <div class="tab"><div class="q">{{QR bg=#f1ece1}}</div><div class="v">{{WM}}<span class="mono">scan to play</span></div></div>
+    <div class="tab"><div class="q">{{QR bg=#f1ece1}}</div><div class="v">{{WM}}<span class="mono">scan to play</span></div></div>
+    <div class="tab"><div class="q">{{QR bg=#f1ece1}}</div><div class="v">{{WM}}<span class="mono">scan to play</span></div></div>
+    <div class="tab"><div class="q">{{QR bg=#f1ece1}}</div><div class="v">{{WM}}<span class="mono">scan to play</span></div></div>
+    <div class="tab"><div class="q">{{QR bg=#f1ece1}}</div><div class="v">{{WM}}<span class="mono">scan to play</span></div></div>
   </div>
 </section>
 
-<!-- 6 · Dark, competitive -->
-<section class="page p6" id="p6"><div class="safe">
-  <div class="top">
-    <span class="wm">b<span class="i">ı</span>rdbra<span class="i">ı</span>n</span>
-    <span class="mono">Name the city from above</span>
-  </div>
-  <div class="card">
-    <div class="r"><span>Easy</span><span class="sq"><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
-    <div class="r"><span>Medium</span><span class="sq"><i class="on"></i><i class="on"></i><i></i></span></div>
-    <div class="r"><span>Hard</span><span class="sq"><i class="on"></i><i></i><i></i></span></div>
-    <div class="tot"><span class="mono">Total</span><b>6/9</b></div>
-  </div>
-  <h1 class="display"><span>6/9 is good.</span><span class="dim">9/9 is showing off.</span></h1>
-  <div class="bottom">
-    <p>Three cities a day, seen from the air. Name each one in as few looks as you can, then compare squares. No spoilers, no sign-up.</p>
-    <div style="display:grid;gap:6pt"><div class="pad">{{QR}}</div><span class="url" style="text-align:center">Scan to play</span></div>
-  </div>
-</div></section>
-
 <script>
-  // ?p=3 shows a single poster (for previews); the plain file prints all six.
+  // ?p=3 shows a single poster (for previews); the plain file prints them all.
   const p = new URLSearchParams(location.search).get("p");
-  if (p) document.documentElement.classList.add("single");
-  if (p) document.querySelectorAll(".page").forEach((el) => { if (el.id !== "p" + p) el.remove(); });
+  if (p) {
+    document.documentElement.classList.add("single");
+    document.querySelectorAll(".page").forEach((el) => { if (el.id !== "p" + p) el.remove(); });
+  }
 </script>
 </body>
 </html>
