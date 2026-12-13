@@ -1,0 +1,32 @@
+.mark {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: 26px;
+  font-stretch: 85%;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  color: var(--ink);
+}
+.lg {
+  font-size: clamp(56px, 10vw, 120px);
+}
+.i {
+  position: relative;
+  display: inline-block;
+}
+.eye {
+  position: absolute;
+  left: 50%;
+  top: 0.04em;
+  width: 0.2em;
+  height: 0.2em;
+  border-radius: 50%;
+  background: var(--cobalt);
+  transform: translateX(-50%);
+  transition: transform 400ms var(--ease-out);
+}
+a:hover .eye {
+  transform: translate(-50%, -0.06em) scale(1.12);
+}

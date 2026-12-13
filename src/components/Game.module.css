@@ -1,0 +1,147 @@
+.main {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: clamp(20px, 3vw, 36px) var(--gutter) 48px;
+}
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(340px, 0.88fr);
+  gap: clamp(28px, 4vw, 56px);
+  align-items: start;
+}
+.mapCol {
+  position: sticky;
+  top: 20px;
+  width: 100%;
+  max-width: calc(100dvh - 150px);
+  justify-self: end;
+}
+.panelCol {
+  min-width: 0;
+  max-width: 520px;
+}
+.skeleton {
+  width: 100%;
+  aspect-ratio: 1;
+  background: var(--paper-deep);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% { opacity: 0.6; }
+}
+
+.chipTop,
+.chipBottom {
+  position: absolute;
+  z-index: 4;
+  left: 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  background: rgba(23, 21, 15, 0.72);
+  color: var(--paper-bright);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+}
+.chipTop {
+  top: 26px;
+  left: 44px;
+}
+.chipBottom {
+  bottom: 22px;
+  left: auto;
+  right: auto;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.scaleBar {
+  width: 28px;
+  height: 7px;
+  border: 1.5px solid currentColor;
+  border-top: 0;
+}
+
+.dot {
+  color: var(--ink-faint);
+  margin: 0 4px;
+}
+.replayTag {
+  margin-left: 10px;
+  padding: 2px 6px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.errorMain {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: clamp(48px, 12vh, 120px) var(--gutter);
+}
+.errorTitle {
+  margin: 12px 0 14px;
+  font-size: clamp(36px, 6vw, 56px);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  font-weight: 800;
+}
+.errorBody {
+  color: var(--ink-soft);
+  margin: 0 0 28px;
+  font-size: 17px;
+}
+.errorActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+}
+.primary {
+  padding: 14px 22px;
+  border: 0;
+  background: var(--cobalt);
+  color: var(--paper-bright);
+  font-weight: 700;
+}
+.secondary {
+  font-weight: 600;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+
+.storageNotice {
+  max-width: var(--maxw);
+  margin: 0 auto 32px;
+  padding: 0 var(--gutter);
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 900px) {
+  .main {
+    padding: 0 0 40px;
+  }
+  .stage {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .mapCol {
+    position: relative;
+    top: 0;
+    max-width: none;
+  }
+  .panelCol {
+    max-width: none;
+    padding: 18px var(--gutter) 0;
+  }
+  .chipTop {
+    top: 20px;
+    left: 40px;
+  }
+  .chipBottom {
+    bottom: 16px;
+  }
+}

@@ -1,0 +1,127 @@
+.frame {
+  position: relative;
+  margin: 0;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #6f6b5e;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+}
+
+/* While the camera pulls back, the edges darken slightly, like a lens adjusting. */
+.lens {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(10, 10, 8, 0.45) 100%);
+  opacity: 0;
+  transition: opacity 600ms var(--ease-out);
+}
+.lensActive {
+  opacity: 1;
+  transition-duration: 300ms;
+}
+
+.cover {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--paper-deep);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 420ms var(--ease-in-out);
+}
+.coverOn {
+  opacity: 1;
+  transition-duration: 280ms;
+}
+
+/* Viewfinder corners. */
+.corners {
+  position: absolute;
+  inset: 14px;
+  z-index: 4;
+  pointer-events: none;
+}
+.corners span {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 0 solid rgba(248, 245, 238, 0.9);
+}
+.corners span:nth-child(1) { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; }
+.corners span:nth-child(2) { top: 0; right: 0; border-top-width: 2px; border-right-width: 2px; }
+.corners span:nth-child(3) { bottom: 0; right: 0; border-bottom-width: 2px; border-right-width: 2px; }
+.corners span:nth-child(4) { bottom: 0; left: 0; border-bottom-width: 2px; border-left-width: 2px; }
+
+.state {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 32px;
+  text-align: center;
+  background: var(--paper-deep);
+  color: var(--ink);
+}
+
+.stateTitle {
+  margin: 0;
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.stateBody {
+  margin: 0;
+  max-width: 34ch;
+  color: var(--ink-soft);
+}
+
+.stateBody code {
+  font-family: var(--font-num);
+  font-size: 0.85em;
+  background: var(--paper-bright);
+  padding: 1px 5px;
+}
+
+.retry {
+  margin-top: 6px;
+  padding: 10px 18px;
+  border: 1.5px solid var(--ink);
+  background: transparent;
+  font-weight: 600;
+}
+.retry:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.loader {
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--rule-strong);
+  position: relative;
+  animation: spin 2.4s var(--ease-in-out) infinite;
+}
+.loader::after {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  background: var(--cobalt);
+  border-radius: 50%;
+}
+
+@keyframes spin {
+  50% { transform: scale(0.6) rotate(45deg); }
+  100% { transform: scale(1) rotate(90deg); }
+}
