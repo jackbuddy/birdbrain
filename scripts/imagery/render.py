@@ -13,6 +13,13 @@ For each city it writes public/imagery/<key>/v1.webp, v2.webp, v3.webp (1024 px)
 listing the scenes used. Each image is a per-pixel median of the clearest scenes, with cloud and
 shadow pixels (from the scene classification layer) masked out. <key> must match imageKey() in
 src/server/imagery.ts.
+
+Avoiding seams: scenes are preferred from the same time of year as the first (clearest-centre)
+pick; each scene gets a gain and offset per band that match it to the others where they overlap;
+and each scene fades in over 48 px from the edge of its footprint, so tile and swath edges blend.
+
+To try a render without touching the repo, set IMAGERY_OUT (output root) and IMAGERY_CITIES
+(a cities.json-style file).
 """
 import hashlib, json, math, os, sys, time
 from concurrent.futures import ThreadPoolExecutor
@@ -37,6 +44,21 @@ MERC = 40075016.686
 STAC = "https://earth-search.aws.element84.com/v1"
 BAD_SCL = {0, 1, 3, 8, 9, 10}  # nodata, saturated, cloud shadow, cloud med/high, cirrus
 MAX_SCENES = 9
+OUT_ROOT = os.environ.get("IMAGERY_OUT", ".")  # set to try renders somewhere other than the repo
+
+
+def day_of_year(it):
+    return time.strptime(it.properties["datetime"][:10], "%Y-%m-%d").tm_yday
+
+
+def season_match(it, target):
+    """1 for a scene from the target time of year, falling to 0.2 six months away.
+    Mixing seasons is what makes visible seams: a dry-season tile next to a green one."""
+    if target is None:
+        return 1.0
+    d = abs(day_of_year(it) - target)
+    d = min(d, 365 - d)
+    return 0.2 + 0.8 * (1 + math.cos(math.pi * d / 182.5)) / 2
 
 
 def lnglat_to_merc(lng, lat):
@@ -147,13 +169,17 @@ def pick_scenes(client, center, wide_zoom):
     r = np.maximum(abs(yy - 47.5), abs(xx - 47.5))
     weight = np.where(r < 10, 40.0, np.where(r < 24, 6.0, 1.0))  # the guessing views sit in the middle
     chosen = []
+    # The season is set by the first pick: the scene that sees most of the middle clearly.
+    target = None
     while cands and len(chosen) < MAX_SCENES and need.max() > 0:
-        gains = [((weight * (c[3] & (need > 0))).sum() + 0.001 * c[0], i) for i, c in enumerate(cands)]
-        g, i = max(gains)
-        if g < 1:
+        raw = [((weight * (c[3] & (need > 0))).sum(), i) for i, c in enumerate(cands)]
+        g, i = max((r * season_match(cands[i][2], target) + 0.001 * cands[i][0], i) for r, i in raw)
+        if raw[i][0] < 1:
             break
         c = cands.pop(i)
         chosen.append(c)
+        if target is None:
+            target = day_of_year(c[2])
         need = need - (c[3] & (need > 0))
     # Make sure every pixel of the widest view has at least one clear look, where any scene has one.
     # (Coverage alone isn't enough: a scene can cover a pixel with nothing but cloud or swath-edge noise.)
@@ -164,8 +190,8 @@ def pick_scenes(client, center, wide_zoom):
     def fill_gaps(pool, limit):
         nonlocal seen
         while pool and len(chosen) < limit and (~seen).any():
-            g, i = max(((c[3] & ~seen).sum() + 0.001 * c[0], i) for i, c in enumerate(pool))
-            if g < 1:
+            g, i = max(((c[3] & ~seen).sum() * season_match(c[2], target) + 0.001 * c[0], i) for i, c in enumerate(pool))
+            if (pool[i][3] & ~seen).sum() < 1:
                 break
             c = pool.pop(i)
             chosen.append(c)
@@ -189,23 +215,76 @@ def pick_scenes(client, center, wide_zoom):
                     known.add(it.id)
                     extra.append(it)
         fill_gaps(evaluate(extra), MAX_SCENES + 6)
-    return [c[:3] for c in chosen]
+    gains = harmonize(chosen, t)
+    return [c[:3] + (g,) for c, g in zip(chosen, gains)]
+
+
+def harmonize(chosen, t, px=96, rounds=3):
+    """A gain and offset per scene and band that match it to the consensus of all scenes.
+    Scenes from different dates differ in haze, sun angle and season; where one scene alone
+    covers part of the view, that difference shows as a straight-edged block. Fitting each
+    scene to the median of the others, where they overlap, removes the blocks."""
+    rgbs, oks = [], []
+    for c in chosen:
+        rgb = warp(c[2].assets["visual"].href, t, px, 10, Resampling.average, 3).astype(np.float32)
+        rgbs.append(rgb)
+        oks.append(c[3] & (rgb.max(axis=0) > 2))
+    n = len(chosen)
+    gains = [(np.ones(3, np.float32), np.zeros(3, np.float32)) for _ in range(n)]
+    for _ in range(rounds):
+        adj = np.stack([r * g[:, None, None] + o[:, None, None] for r, (g, o) in zip(rgbs, gains)])
+        new = []
+        for k in range(n):
+            others = [j for j in range(n) if j != k]
+            if not others:
+                new.append(gains[k])
+                continue
+            data = np.where(np.stack([oks[j] for j in others])[:, None], adj[others], np.nan)
+            with np.errstate(all="ignore"):
+                ref = np.nanmedian(data, axis=0)
+            m = oks[k] & ~np.isnan(ref[0])
+            if m.sum() < 150:  # too little overlap to judge: leave the scene as it is
+                new.append(gains[k])
+                continue
+            g, o = np.ones(3, np.float32), np.zeros(3, np.float32)
+            for b in range(3):
+                x, y = rgbs[k][b][m], ref[b][m]
+                # Match the middle 90% (percentiles, not mean/std, so a few clouds or boats don't skew it).
+                x5, x95 = np.percentile(x, [5, 95])
+                y5, y95 = np.percentile(y, [5, 95])
+                g[b] = np.clip((y95 - y5) / max(1.0, x95 - x5), 0.6, 1.6)
+                o[b] = np.clip(np.median(y) - g[b] * np.median(x), -60, 60)
+            new.append((g, o))
+        gains = new
+    return gains
 
 
 def composite(chosen, transform, px):
-    stack, masks = [], []
-    for clear, cover, it in chosen:
+    stack, masks, ramps = [], [], []
+    for clear, cover, it, (gain, offset) in chosen:
         rgb = warp(it.assets["visual"].href, transform, px, 10, Resampling.cubic if transform.a < 10 else Resampling.average, 3)
         scl = warp(it.assets["scl"].href, transform, px, 20, Resampling.nearest, 1)[0]
         has = (rgb.max(axis=0) > 2) & (scl != 0)  # swath edges hold stray 1s; they are not data
         rgb = np.where(has[None], rgb, 0)
         ok = np.isin(scl, list(BAD_SCL), invert=True) & has
-        stack.append(rgb.astype(np.float32))
+        fit = np.clip(rgb.astype(np.float32) * gain[:, None, None] + offset[:, None, None], 1, 255)
+        stack.append(np.where(has[None], fit, 0))
         masks.append(ok)
+        ramps.append(edge_ramp(has))
     stack = np.stack(stack)  # n,3,h,w
     masks = np.stack(masks)  # n,h,w
     data = np.where(masks[:, None], stack, np.nan)
     med = np.nanmedian(data, axis=0)
+    # Blend rather than switch: near the edge of a scene's footprint, fade it in, so the place
+    # where the set of scenes changes (a tile or swath edge) doesn't show as a straight line.
+    # Scenes far from the median at a pixel (a stray cloud, a boat, a flooded field) are left out.
+    with np.errstate(invalid="ignore"):
+        inlier = np.abs(np.nan_to_num(data) - med[None]).mean(axis=1) < 30
+    w = np.stack(ramps) * masks * inlier
+    wsum = w.sum(axis=0)
+    blend = (np.nan_to_num(data) * w[:, None]).sum(axis=0) / np.maximum(wsum, 1e-6)
+    use = wsum > 0.05
+    med = np.where(use[None], blend, med)
     # Pixels no scene saw clearly: fall back to the median of whatever has data.
     hole = np.isnan(med[0])
     if hole.any():
@@ -216,6 +295,26 @@ def composite(chosen, transform, px):
     if empty.any():
         med = push_pull(med, water_near(med, empty), empty)
     return np.nan_to_num(med, nan=0.0), float(hole.mean())
+
+
+def edge_ramp(has, r=48):
+    """0 at the edge of a scene's footprint, rising to 1 at r pixels in. The view's own border
+    isn't an edge: the scene carries on beyond it."""
+    b = np.pad(has.astype(np.float32), r, mode="edge")
+    for _ in range(2):  # two box blurs of radius r/2: a smooth ramp of total width about r
+        b = box_blur(box_blur(b, r // 2, 0), r // 2, 1)
+    b = b[r:-r, r:-r]
+    return np.clip((b - 0.5) * 2, 0, 1) * has
+
+
+def box_blur(a, k, axis):
+    """Mean over a window of 2k+1 along one axis (edges padded with the edge value)."""
+    p = np.pad(a, [(k + 1, k) if i == axis else (0, 0) for i in range(a.ndim)], mode="edge")
+    c = np.cumsum(p, axis=axis, dtype=np.float64)
+    n = a.shape[axis]
+    hi = np.take(c, range(2 * k + 1, 2 * k + 1 + n), axis=axis)
+    lo = np.take(c, range(0, n), axis=axis)
+    return ((hi - lo) / (2 * k + 1)).astype(np.float32)
 
 
 def water_near(img, empty):
@@ -271,8 +370,8 @@ def image_key(city_id):
 
 
 def render_city(c, client, force=False):
-    d = os.path.join("public", "imagery", image_key(c["id"]))
-    meta_path = os.path.join("scripts", "imagery", "meta", f"{c['id']}.json")
+    d = os.path.join(OUT_ROOT, "public", "imagery", image_key(c["id"]))
+    meta_path = os.path.join(OUT_ROOT, "scripts", "imagery", "meta", f"{c['id']}.json")
     if not force and os.path.exists(meta_path) and os.path.exists(os.path.join(d, "thumb.webp")):
         return c["id"], "skip (already rendered; pass --force to redo)"
     os.makedirs(d, exist_ok=True)
@@ -294,7 +393,9 @@ def render_city(c, client, force=False):
         holes[name] = round(hole, 4)
     meta = {
         "id": c["id"], "center": c["center"], "zooms": zooms, "unclear_fraction": holes,
-        "scenes": [{"id": it.id, "date": it.properties["datetime"][:10], "clear": round(cl, 3), "cover": round(cv, 3)} for cl, cv, it in chosen],
+        "scenes": [{"id": it.id, "date": it.properties["datetime"][:10], "clear": round(cl, 3), "cover": round(cv, 3),
+                    "gain": [round(float(v), 3) for v in g], "offset": [round(float(v), 1) for v in o]}
+                   for cl, cv, it, (g, o) in chosen],
     }
     with open(meta_path, "w") as f:
         json.dump(meta, f, indent=1)
@@ -306,7 +407,7 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     force = "--force" in sys.argv
     only = set(args[0].split(",")) if args else None
-    cities = json.load(open(os.path.join("scripts", "imagery", "cities.json")))
+    cities = json.load(open(os.environ.get("IMAGERY_CITIES", os.path.join("scripts", "imagery", "cities.json"))))
     if only:
         cities = [c for c in cities if c["id"] in only]
     client = Client.open(STAC)

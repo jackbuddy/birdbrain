@@ -9,17 +9,17 @@ From an audit on 13 December 2026 (puzzle #13). Most of the list was done the sa
 - **Check analytics in a few days.** Page views (including the poster pages `/p/1` … `/p/13`) show on the Hobby plan. The custom events (`round_finished`, `day_finished`, `unknown_guess`, `share`…) are only stored on Pro; upgrade if the tier balance and misspellings data is wanted.
 - **Review the tiers using real scores** once there's data. Move a city only before it comes up, never after.
 - **Test-print** one poster at "Actual size" and scan it from about two metres away before printing a batch. The QR codes now point at `/p/<n>`, so print only after the `improvements` branch is live.
-- **Imagery seams.** Agra, Busan, Zanzibar and Windhoek were dropped because their widest views had visible seams between scenes from different seasons. A fix in `scripts/imagery/render.py` would be to prefer scenes from one season per city.
 
 ## Done (December 2026)
 
-- **City supply.** 89 new cities (now 62 per tier), joining in "era 1" from puzzle #16 without changing puzzles #1–#15. Tests check that published puzzles never change and that no city comes back within 30 puzzles.
+- **City supply.** 93 new cities (now 63–64 per tier), joining in "era 1" from puzzle #16 without changing puzzles #1–#15. Tests check that published puzzles never change and that no city comes back within 30 puzzles.
 - **Link previews** (`opengraph-image.jpg`, `twitter-image.jpg`), `robots.txt`, `sitemap.xml`, a web app manifest and home-screen icons.
 - **Share text** links to the puzzle's own page on the main address.
 - **Analytics events** and **per-poster QR addresses**.
 - **Alternate names:** checked 87 common variants (Bombay, Saigon, Peking…); 81 already worked, and nicknames like Big Apple, Windy City and NOLA were added.
 - **Results map** of the day's cities and your wrong guesses.
 - **Accessibility:** darker heat colours for text (WCAG AA), the answer read out with the Next button, and a labelled busy state on Guess.
+- **Imagery seams:** the renderer now prefers scenes from one season, colour-matches scenes to each other and feathers their edges. Agra, Busan, Zanzibar and Windhoek (dropped earlier for seams) are back, and Phoenix and Darwin were re-rendered.
 - **Upkeep:** CI on every pull request, Dependabot, the `polish` branch deleted, Vercel CLI updated to 69.1.
 
 ## Maybe later

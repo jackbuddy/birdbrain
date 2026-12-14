@@ -2416,5 +2416,57 @@
    11.7,
    10.1
   ]
+ },
+ {
+  "id": "agra-in",
+  "name": "Agra",
+  "center": [
+   78.032,
+   27.176
+  ],
+  "zooms": [
+   13.5,
+   11.9,
+   10.3
+  ]
+ },
+ {
+  "id": "busan-kr",
+  "name": "Busan",
+  "center": [
+   129.04,
+   35.1
+  ],
+  "zooms": [
+   12.9,
+   11.3,
+   9.7
+  ]
+ },
+ {
+  "id": "zanzibar-tz",
+  "name": "Zanzibar City",
+  "center": [
+   39.19,
+   -6.162
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "windhoek-na",
+  "name": "Windhoek",
+  "center": [
+   17.083,
+   -22.565
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
  }
 ]

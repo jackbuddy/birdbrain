@@ -28,7 +28,7 @@ Two layers, so the game is sharp when it can be and never broken when it can't:
 
 The live map library starts downloading alongside the puzzle, and the first view is shown as soon as its tiles arrive (the widest view is fetched first so pull-backs never show blank edges).
 
-Sentinel-2 data is free, full and open: it may be stored, modified and redistributed as long as it is credited. The credit "Contains modified Copernicus Sentinel data 2022–2026" shows on the stored map and the results screen; MapTiler's attribution and logo show on the live map. Each stored image is a per-pixel median of several clear scenes (2022–2026) with clouds and shadows masked out. Stored image URLs use a hash of the city id (`/imagery/<key>/v1.webp`). The live views are 1.7 zoom levels tighter than the stored ones (`LIVE_ZOOM_OFFSET`).
+Sentinel-2 data is free, full and open: it may be stored, modified and redistributed as long as it is credited. The credit "Contains modified Copernicus Sentinel data 2022–2026" shows on the stored map and the results screen; MapTiler's attribution and logo show on the live map. Each stored image is a per-pixel median of several clear scenes (2022–2026) with clouds and shadows masked out, taken from one season where possible and colour-matched so tile edges don't show. Stored image URLs use a hash of the city id (`/imagery/<key>/v1.webp`). The live views are 1.7 zoom levels tighter than the stored ones (`LIVE_ZOOM_OFFSET`).
 
 ### Re-rendering or adding cities
 
@@ -50,7 +50,7 @@ src/
   app/                 routes: / (today), /play/[n] (archive), /archive, /api/*
   app/api/challenge    GET  ?n= → public round data (image URLs + scales, no answers)
   app/api/guess        POST → stateless judge; answers only come back once a round ends
-  server/data/cities.ts   the curated bank: 186 cities, 62 easy / 62 medium / 62 hard (server-only)
+  server/data/cities.ts   the curated bank: 190 cities, 63 easy / 64 medium / 63 hard (server-only)
   server/data/gazetteer.ts world cities and countries, used to recognise guesses
   server/data/coords.ts    approximate coordinates for every gazetteer city, for distance feedback
   server/schedule.ts   deterministic date → three cities
@@ -66,7 +66,7 @@ docs/                  how it was built, imagery licensing, deploying
 ```
 
 - **Daily schedule.** Puzzle No. 1 is 2026-12-01. Days roll over at midnight in `America/Los_Angeles`. The schedule never ends: each difficulty pool is reshuffled with a seeded PRNG every time it runs through, so a date always gives the same three cities in the same order, and a city never comes back within 30 puzzles (cities shown just before a new cycle go to its back). Pools are ordered by each city's `slotId` (defaults to its `id`), so **replacing** a city without changing past days means giving the newcomer the old city's id as its `slotId` (Johannesburg does this for Lagos).
-- **Adding cities: eras.** New cities join in an *era* that starts on a future puzzle (`ERA_STARTS` in `schedule.ts`); puzzles before it keep exactly the cities they always had. The 89 cities with `era: 1` joined from puzzle No. 16. To add more: give them `era: 2`, append a start number a few days in the future to `ERA_STARTS`, render their images, and run `npm test`, which checks that published puzzles (snapshot in `tests/fixtures/schedule-1-15.json`; extend it as days pass) haven't changed and that no city repeats within 30 puzzles. Never remove a city that has been played; replace it with `slotId` instead.
+- **Adding cities: eras.** New cities join in an *era* that starts on a future puzzle (`ERA_STARTS` in `schedule.ts`); puzzles before it keep exactly the cities they always had. The 93 cities with `era: 1` joined from puzzle No. 16. To add more: give them `era: 2`, append a start number a few days in the future to `ERA_STARTS`, render their images, and run `npm test`, which checks that published puzzles (snapshot in `tests/fixtures/schedule-1-15.json`; extend it as days pass) haven't changed and that no city repeats within 30 puzzles. Never remove a city that has been played; replace it with `slotId` instead.
 - **Answer checking.** Matching is case-, accent- and punctuation-insensitive, expands abbreviations (`St.` → saint, `D.C.` → dc) and forgives small typos, but only when the nearest match is the answer and not another known city. A known wrong city costs a view and reports "right country" when it is. An unrecognised word or a country name costs nothing. Duplicate guesses are refused.
 - **Integrity.** Names, aliases and insights never reach the client before a round ends, and guesses are judged on the server. With live imagery on, the client does get each city's centre (the browser must ask MapTiler for those tiles), so a determined player could find it in dev tools. It's a casual game.
 - **Progress.** Kept in `localStorage`, with no accounts. The first play of any puzzle is its permanent record. Replays are stored separately and never change a score or a streak. A streak counts consecutive puzzles completed on their own day.
