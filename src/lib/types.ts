@@ -17,6 +17,11 @@ export interface CityChallenge {
    * old city's id so every other day of the schedule keeps its cities.
    */
   slotId?: string;
+  /**
+   * Schedule era the city joined in (index into ERA_STARTS in schedule.ts; default 0).
+   * New cities get a new era that starts on a future puzzle, so past puzzles never change.
+   */
+  era?: number;
   /** Canonical display name, e.g. "Amsterdam". */
   name: string;
   country: string;
@@ -74,4 +79,6 @@ export interface Reveal {
   country: string;
   feature: string;
   insight: string;
+  /** [lat, lng] to 0.1°, for the results map. Sent only once the round is over. */
+  at?: [number, number];
 }

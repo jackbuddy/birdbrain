@@ -2,7 +2,8 @@ import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CITIES } from "@/server/data/cities";
-import { citiesForNumber, clueFor, isPlayable, publicChallenge } from "@/server/schedule";
+import { ERA_STARTS, citiesForNumber, clueFor, isPlayable, publicChallenge } from "@/server/schedule";
+import published from "./fixtures/schedule-1-15.json";
 import { normalizeName } from "@/lib/normalize";
 import { imagesFor } from "@/server/imagery";
 
@@ -16,12 +17,32 @@ describe("daily schedule", () => {
     }
   });
 
+  it("never changes a published puzzle", () => {
+    for (const [n, ids] of Object.entries(published)) {
+      expect(citiesForNumber(Number(n)).map((c) => c.id), `puzzle #${n}`).toEqual(ids);
+    }
+  });
+
   it("uses every city in a tier once before repeating it", () => {
+    const start = ERA_STARTS.at(-1)!;
+    const era = ERA_STARTS.length - 1;
     ["easy", "medium", "hard"].forEach((d, tier) => {
-      const size = CITIES.filter((c) => c.difficulty === d).length;
+      const size = CITIES.filter((c) => c.difficulty === d && (c.era ?? 0) <= era).length;
       const seen = new Set<string>();
-      for (let n = 1; n <= size; n++) seen.add(citiesForNumber(n)[tier].id);
+      for (let n = start; n < start + size; n++) seen.add(citiesForNumber(n)[tier].id);
       expect(seen.size).toBe(size);
+    });
+  });
+
+  it("never brings a city back within 30 puzzles", () => {
+    ["easy", "medium", "hard"].forEach((d, tier) => {
+      const last = new Map<string, number>();
+      for (let n = 1; n <= 1000; n++) {
+        const id = citiesForNumber(n)[tier].id;
+        const prev = last.get(id);
+        if (prev !== undefined) expect(n - prev, `${d} ${id} on #${prev} and #${n}`).toBeGreaterThanOrEqual(30);
+        last.set(id, n);
+      }
     });
   });
 

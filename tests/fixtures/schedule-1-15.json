@@ -1,0 +1,77 @@
+{
+ "1": [
+  "chicago-us",
+  "budapest-hu",
+  "cartagena-co"
+ ],
+ "2": [
+  "tokyo-jp",
+  "berlin-de",
+  "hanoi-vn"
+ ],
+ "3": [
+  "sydney-au",
+  "stockholm-se",
+  "havana-cu"
+ ],
+ "4": [
+  "cairo-eg",
+  "vancouver-ca",
+  "valletta-mt"
+ ],
+ "5": [
+  "barcelona-es",
+  "boston-us",
+  "ho-chi-minh-city-vn"
+ ],
+ "6": [
+  "london-gb",
+  "melbourne-au",
+  "osaka-jp"
+ ],
+ "7": [
+  "washington-dc-us",
+  "florence-it",
+  "adelaide-au"
+ ],
+ "8": [
+  "miami-us",
+  "san-diego-us",
+  "dubrovnik-hr"
+ ],
+ "9": [
+  "paris-fr",
+  "vienna-at",
+  "doha-qa"
+ ],
+ "10": [
+  "dubai-ae",
+  "moscow-ru",
+  "naples-it"
+ ],
+ "11": [
+  "san-francisco-us",
+  "athens-gr",
+  "porto-pt"
+ ],
+ "12": [
+  "venice-it",
+  "edinburgh-gb",
+  "bangkok-th"
+ ],
+ "13": [
+  "las-vegas-us",
+  "honolulu-us",
+  "bogota-co"
+ ],
+ "14": [
+  "istanbul-tr",
+  "new-orleans-us",
+  "montreal-ca"
+ ],
+ "15": [
+  "los-angeles-us",
+  "toronto-ca",
+  "taipei-tw"
+ ]
+}

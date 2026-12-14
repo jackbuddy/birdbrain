@@ -1259,5 +1259,1162 @@
    11.9,
    10.3
   ]
+ },
+ {
+  "id": "madrid-es",
+  "name": "Madrid",
+  "center": [
+   -3.695,
+   40.417
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "milan-it",
+  "name": "Milan",
+  "center": [
+   9.185,
+   45.466
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "munich-de",
+  "name": "Munich",
+  "center": [
+   11.58,
+   48.145
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "dublin-ie",
+  "name": "Dublin",
+  "center": [
+   -6.27,
+   53.345
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "brussels-be",
+  "name": "Brussels",
+  "center": [
+   4.36,
+   50.847
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "geneva-ch",
+  "name": "Geneva",
+  "center": [
+   6.15,
+   46.205
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "nice-fr",
+  "name": "Nice",
+  "center": [
+   7.265,
+   43.696
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "seville-es",
+  "name": "Seville",
+  "center": [
+   -5.99,
+   37.383
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "frankfurt-de",
+  "name": "Frankfurt",
+  "center": [
+   8.68,
+   50.11
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "zurich-ch",
+  "name": "Zurich",
+  "center": [
+   8.54,
+   47.372
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "helsinki-fi",
+  "name": "Helsinki",
+  "center": [
+   24.945,
+   60.168
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "warsaw-pl",
+  "name": "Warsaw",
+  "center": [
+   21.01,
+   52.235
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "rotterdam-nl",
+  "name": "Rotterdam",
+  "center": [
+   4.48,
+   51.91
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "cologne-de",
+  "name": "Cologne",
+  "center": [
+   6.958,
+   50.938
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "liverpool-gb",
+  "name": "Liverpool",
+  "center": [
+   -2.99,
+   53.405
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "valencia-es",
+  "name": "Valencia",
+  "center": [
+   -0.365,
+   39.468
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "gibraltar-gi",
+  "name": "Gibraltar",
+  "center": [
+   -5.35,
+   36.14
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "lyon-fr",
+  "name": "Lyon",
+  "center": [
+   4.835,
+   45.76
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "philadelphia-us",
+  "name": "Philadelphia",
+  "center": [
+   -75.17,
+   39.956
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "houston-us",
+  "name": "Houston",
+  "center": [
+   -95.365,
+   29.758
+  ],
+  "zooms": [
+   12.9,
+   11.3,
+   9.7
+  ]
+ },
+ {
+  "id": "phoenix-us",
+  "name": "Phoenix",
+  "center": [
+   -112.074,
+   33.448
+  ],
+  "zooms": [
+   12.9,
+   11.3,
+   9.7
+  ]
+ },
+ {
+  "id": "detroit-us",
+  "name": "Detroit",
+  "center": [
+   -83.045,
+   42.335
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "minneapolis-us",
+  "name": "Minneapolis",
+  "center": [
+   -93.265,
+   44.978
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "niagara-falls-ca",
+  "name": "Niagara Falls",
+  "center": [
+   -79.075,
+   43.082
+  ],
+  "zooms": [
+   13.5,
+   11.9,
+   10.3
+  ]
+ },
+ {
+  "id": "cancun-mx",
+  "name": "Cancún",
+  "center": [
+   -86.755,
+   21.115
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "panama-city-pa",
+  "name": "Panama City",
+  "center": [
+   -79.54,
+   8.97
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "sao-paulo-br",
+  "name": "São Paulo",
+  "center": [
+   -46.655,
+   -23.575
+  ],
+  "zooms": [
+   12.9,
+   11.3,
+   9.7
+  ]
+ },
+ {
+  "id": "santiago-cl",
+  "name": "Santiago",
+  "center": [
+   -70.63,
+   -33.43
+  ],
+  "zooms": [
+   12.9,
+   11.3,
+   9.7
+  ]
+ },
+ {
+  "id": "acapulco-mx",
+  "name": "Acapulco",
+  "center": [
+   -99.88,
+   16.855
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "ottawa-ca",
+  "name": "Ottawa",
+  "center": [
+   -75.697,
+   45.422
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "orlando-us",
+  "name": "Orlando",
+  "center": [
+   -81.379,
+   28.54
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "atlanta-us",
+  "name": "Atlanta",
+  "center": [
+   -84.388,
+   33.755
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "dallas-us",
+  "name": "Dallas",
+  "center": [
+   -96.8,
+   32.78
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "st-louis-us",
+  "name": "St. Louis",
+  "center": [
+   -90.19,
+   38.626
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "kuala-lumpur-my",
+  "name": "Kuala Lumpur",
+  "center": [
+   101.7,
+   3.155
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "manila-ph",
+  "name": "Manila",
+  "center": [
+   120.975,
+   14.59
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "shenzhen-cn",
+  "name": "Shenzhen",
+  "center": [
+   114.058,
+   22.542
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "macau-cn",
+  "name": "Macau",
+  "center": [
+   113.555,
+   22.16
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "cannes-fr",
+  "name": "Cannes",
+  "center": [
+   7.017,
+   43.551
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "kolkata-in",
+  "name": "Kolkata",
+  "center": [
+   88.345,
+   22.555
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "brisbane-au",
+  "name": "Brisbane",
+  "center": [
+   153.025,
+   -27.47
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "gold-coast-au",
+  "name": "Gold Coast",
+  "center": [
+   153.43,
+   -28
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "turin-it",
+  "name": "Turin",
+  "center": [
+   7.685,
+   45.07
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "bilbao-es",
+  "name": "Bilbao",
+  "center": [
+   -2.935,
+   43.265
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "bruges-be",
+  "name": "Bruges",
+  "center": [
+   3.225,
+   51.209
+  ],
+  "zooms": [
+   13.5,
+   11.9,
+   10.3
+  ]
+ },
+ {
+  "id": "antwerp-be",
+  "name": "Antwerp",
+  "center": [
+   4.4,
+   51.22
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "salzburg-at",
+  "name": "Salzburg",
+  "center": [
+   13.045,
+   47.8
+  ],
+  "zooms": [
+   13.5,
+   11.9,
+   10.3
+  ]
+ },
+ {
+  "id": "split-hr",
+  "name": "Split",
+  "center": [
+   16.44,
+   43.508
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "belgrade-rs",
+  "name": "Belgrade",
+  "center": [
+   20.45,
+   44.82
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "bucharest-ro",
+  "name": "Bucharest",
+  "center": [
+   26.09,
+   44.43
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "riga-lv",
+  "name": "Riga",
+  "center": [
+   24.11,
+   56.95
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "bergen-no",
+  "name": "Bergen",
+  "center": [
+   5.325,
+   60.393
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "gothenburg-se",
+  "name": "Gothenburg",
+  "center": [
+   11.97,
+   57.705
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "glasgow-gb",
+  "name": "Glasgow",
+  "center": [
+   -4.255,
+   55.861
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "pittsburgh-us",
+  "name": "Pittsburgh",
+  "center": [
+   -80.005,
+   40.442
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "savannah-us",
+  "name": "Savannah",
+  "center": [
+   -81.092,
+   32.075
+  ],
+  "zooms": [
+   13.5,
+   11.9,
+   10.3
+  ]
+ },
+ {
+  "id": "austin-us",
+  "name": "Austin",
+  "center": [
+   -97.745,
+   30.27
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "nashville-us",
+  "name": "Nashville",
+  "center": [
+   -86.778,
+   36.162
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "baltimore-us",
+  "name": "Baltimore",
+  "center": [
+   -76.61,
+   39.285
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "guadalajara-mx",
+  "name": "Guadalajara",
+  "center": [
+   -103.348,
+   20.675
+  ],
+  "zooms": [
+   12.9,
+   11.3,
+   9.7
+  ]
+ },
+ {
+  "id": "medellin-co",
+  "name": "Medellín",
+  "center": [
+   -75.57,
+   6.25
+  ],
+  "zooms": [
+   12.9,
+   11.3,
+   9.7
+  ]
+ },
+ {
+  "id": "cusco-pe",
+  "name": "Cusco",
+  "center": [
+   -71.975,
+   -13.52
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "salvador-br",
+  "name": "Salvador",
+  "center": [
+   -38.51,
+   -12.975
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "strasbourg-fr",
+  "name": "Strasbourg",
+  "center": [
+   7.748,
+   48.582
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "chiang-mai-th",
+  "name": "Chiang Mai",
+  "center": [
+   98.987,
+   18.788
+  ],
+  "zooms": [
+   13.5,
+   11.9,
+   10.3
+  ]
+ },
+ {
+  "id": "kathmandu-np",
+  "name": "Kathmandu",
+  "center": [
+   85.32,
+   27.705
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "colombo-lk",
+  "name": "Colombo",
+  "center": [
+   79.85,
+   6.925
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "muscat-om",
+  "name": "Muscat",
+  "center": [
+   58.59,
+   23.615
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "tbilisi-ge",
+  "name": "Tbilisi",
+  "center": [
+   44.8,
+   41.695
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "durban-za",
+  "name": "Durban",
+  "center": [
+   31.03,
+   -29.86
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "gdansk-pl",
+  "name": "Gdańsk",
+  "center": [
+   18.653,
+   54.35
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "hobart-au",
+  "name": "Hobart",
+  "center": [
+   147.33,
+   -42.88
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "isfahan-ir",
+  "name": "Isfahan",
+  "center": [
+   51.675,
+   32.655
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "samarkand-uz",
+  "name": "Samarkand",
+  "center": [
+   66.975,
+   39.655
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "yerevan-am",
+  "name": "Yerevan",
+  "center": [
+   44.515,
+   40.182
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "ulaanbaatar-mn",
+  "name": "Ulaanbaatar",
+  "center": [
+   106.917,
+   47.918
+  ],
+  "zooms": [
+   12.9,
+   11.3,
+   9.7
+  ]
+ },
+ {
+  "id": "almaty-kz",
+  "name": "Almaty",
+  "center": [
+   76.945,
+   43.24
+  ],
+  "zooms": [
+   12.9,
+   11.3,
+   9.7
+  ]
+ },
+ {
+  "id": "vientiane-la",
+  "name": "Vientiane",
+  "center": [
+   102.61,
+   17.965
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "yangon-mm",
+  "name": "Yangon",
+  "center": [
+   96.15,
+   16.795
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "phnom-penh-kh",
+  "name": "Phnom Penh",
+  "center": [
+   104.925,
+   11.565
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "male-mv",
+  "name": "Malé",
+  "center": [
+   73.51,
+   4.175
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "port-louis-mu",
+  "name": "Port Louis",
+  "center": [
+   57.5,
+   -20.162
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "luxembourg-lu",
+  "name": "Luxembourg",
+  "center": [
+   6.13,
+   49.611
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "aswan-eg",
+  "name": "Aswan",
+  "center": [
+   32.89,
+   24.09
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "asuncion-py",
+  "name": "Asunción",
+  "center": [
+   -57.635,
+   -25.285
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "paramaribo-sr",
+  "name": "Paramaribo",
+  "center": [
+   -55.165,
+   5.825
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "cadiz-es",
+  "name": "Cádiz",
+  "center": [
+   -6.295,
+   36.53
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "darwin-au",
+  "name": "Darwin",
+  "center": [
+   130.842,
+   -12.462
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
+ },
+ {
+  "id": "ushuaia-ar",
+  "name": "Ushuaia",
+  "center": [
+   -68.305,
+   -54.805
+  ],
+  "zooms": [
+   13.3,
+   11.7,
+   10.1
+  ]
  }
 ]

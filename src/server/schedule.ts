@@ -9,8 +9,15 @@ export const DIFFICULTIES: Difficulty[] = ["easy", "medium", "hard"];
 /**
  * Deterministic schedule. Each difficulty pool is shuffled once per "cycle"
  * (one pass through the pool) with a seeded PRNG, so any date maps to the
- * same three cities on every server, forever, as long as the bank is unchanged.
+ * same three cities on every server, forever.
+ *
+ * Adding cities would change that order, so cities join in "eras". Era k covers
+ * puzzles from ERA_STARTS[k] onward and draws from every city whose `era` is at
+ * most k. Puzzles before an era starts keep the order they always had. To add
+ * cities: give them `era: ERA_STARTS.length` and append a start number that is
+ * still in the future when the change ships (a few days ahead is safest).
  */
+export const ERA_STARTS = [1, 16];
 
 function hashSeed(text: string): number {
   let h = 2166136261;
@@ -31,35 +38,60 @@ function mulberry32(seed: number) {
   };
 }
 
-const POOLS: Record<Difficulty, CityChallenge[]> = {
-  easy: [],
-  medium: [],
-  hard: [],
-};
-for (const c of CITIES) POOLS[c.difficulty].push(c);
-for (const d of DIFFICULTIES) POOLS[d].sort((a, b) => (a.slotId ?? a.id).localeCompare(b.slotId ?? b.id));
+function poolFor(difficulty: Difficulty, era: number): CityChallenge[] {
+  return CITIES.filter((c) => c.difficulty === difficulty && (c.era ?? 0) <= era).sort((a, b) =>
+    (a.slotId ?? a.id).localeCompare(b.slotId ?? b.id),
+  );
+}
+
+const POOLS = ERA_STARTS.map((_, era) => ({
+  easy: poolFor("easy", era),
+  medium: poolFor("medium", era),
+  hard: poolFor("hard", era),
+}));
 
 const shuffleCache = new Map<string, CityChallenge[]>();
 
-function shuffledPool(difficulty: Difficulty, cycle: number): CityChallenge[] {
-  const key = `${difficulty}:${cycle}`;
+function shuffledPool(difficulty: Difficulty, era: number, cycle: number): CityChallenge[] {
+  const key = `${difficulty}:${era}:${cycle}`;
   const cached = shuffleCache.get(key);
   if (cached) return cached;
-  const pool = [...POOLS[difficulty]];
-  const rand = mulberry32(hashSeed(`birdbrain/${difficulty}/${cycle}`));
+  let pool = [...POOLS[era][difficulty]];
+  // Era 0 keeps its original seed, so the first puzzles stay exactly as published.
+  const seed = era === 0 ? `birdbrain/${difficulty}/${cycle}` : `birdbrain/${difficulty}/era${era}/${cycle}`;
+  const rand = mulberry32(hashSeed(seed));
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
     [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  if (era > 0) {
+    // Cities served shortly before this cycle began go to its back, so a city never comes
+    // round again a few days later: not across a cycle boundary, and not when an era
+    // starts (then the window is a whole pool's length, as the old order is unknown).
+    const size = pool.length;
+    const cycleStart = ERA_STARTS[era] + cycle * size;
+    const window = cycle === 0 ? size : Math.floor(size / 2);
+    const tier = DIFFICULTIES.indexOf(difficulty);
+    const recent = new Set<string>();
+    for (let n = Math.max(1, cycleStart - window); n < cycleStart; n++) recent.add(citiesForNumber(n)[tier].id);
+    pool = [...pool.filter((c) => !recent.has(c.id)), ...pool.filter((c) => recent.has(c.id))];
   }
   shuffleCache.set(key, pool);
   return pool;
 }
 
+function eraFor(n: number): number {
+  let era = 0;
+  for (let k = 0; k < ERA_STARTS.length; k++) if (n >= ERA_STARTS[k]) era = k;
+  return era;
+}
+
 export function citiesForNumber(n: number): CityChallenge[] {
+  const era = eraFor(n);
   return DIFFICULTIES.map((d) => {
-    const size = POOLS[d].length;
-    const index = n - 1;
-    return shuffledPool(d, Math.floor(index / size))[index % size];
+    const size = POOLS[era][d].length;
+    const index = n - ERA_STARTS[era];
+    return shuffledPool(d, era, Math.floor(index / size))[index % size];
   });
 }
 
@@ -89,5 +121,6 @@ export function clueFor(c: CityChallenge): string {
 }
 
 export function revealFor(c: CityChallenge): Reveal {
-  return { id: c.id, name: c.name, country: c.country, feature: c.feature, insight: c.insight };
+  const at: [number, number] = [Math.round(c.center[1] * 10) / 10, Math.round(c.center[0] * 10) / 10];
+  return { id: c.id, name: c.name, country: c.country, feature: c.feature, insight: c.insight, at };
 }
