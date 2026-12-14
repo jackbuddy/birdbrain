@@ -50,7 +50,7 @@ src/
   app/                 routes: / (today), /play/[n] (archive), /archive, /api/*
   app/api/challenge    GET  ?n= → public round data (image URLs + scales, no answers)
   app/api/guess        POST → stateless judge; answers only come back once a round ends
-  server/data/cities.ts   the curated bank: 97 cities, 20 easy / 32 medium / 45 hard (server-only)
+  server/data/cities.ts   the curated bank: 186 cities, 62 easy / 62 medium / 62 hard (server-only)
   server/data/gazetteer.ts world cities and countries, used to recognise guesses
   server/data/coords.ts    approximate coordinates for every gazetteer city, for distance feedback
   server/schedule.ts   deterministic date → three cities
@@ -65,13 +65,14 @@ scripts/imagery/       the script that rendered them
 docs/                  how it was built, imagery licensing, deploying
 ```
 
-- **Daily schedule.** Puzzle No. 1 is 2026-12-01. Days roll over at midnight in `America/Los_Angeles`. The schedule never ends: each difficulty pool is reshuffled with a seeded PRNG every time it runs through (every 20 days for easy, 32 for medium, 45 for hard), so a date always gives the same three cities in the same order. Pools are ordered by each city's `slotId` (defaults to its `id`), so **replacing** a city without changing past days means giving the newcomer the old city's id as its `slotId` (Johannesburg does this for Lagos). **Adding or removing** a city changes the shuffle and reorders past puzzles; to grow the bank, pin the published days first (for example, freeze `citiesForNumber` output for numbers up to today).
+- **Daily schedule.** Puzzle No. 1 is 2026-12-01. Days roll over at midnight in `America/Los_Angeles`. The schedule never ends: each difficulty pool is reshuffled with a seeded PRNG every time it runs through, so a date always gives the same three cities in the same order, and a city never comes back within 30 puzzles (cities shown just before a new cycle go to its back). Pools are ordered by each city's `slotId` (defaults to its `id`), so **replacing** a city without changing past days means giving the newcomer the old city's id as its `slotId` (Johannesburg does this for Lagos).
+- **Adding cities: eras.** New cities join in an *era* that starts on a future puzzle (`ERA_STARTS` in `schedule.ts`); puzzles before it keep exactly the cities they always had. The 89 cities with `era: 1` joined from puzzle No. 16. To add more: give them `era: 2`, append a start number a few days in the future to `ERA_STARTS`, render their images, and run `npm test`, which checks that published puzzles (snapshot in `tests/fixtures/schedule-1-15.json`; extend it as days pass) haven't changed and that no city repeats within 30 puzzles. Never remove a city that has been played; replace it with `slotId` instead.
 - **Answer checking.** Matching is case-, accent- and punctuation-insensitive, expands abbreviations (`St.` → saint, `D.C.` → dc) and forgives small typos, but only when the nearest match is the answer and not another known city. A known wrong city costs a view and reports "right country" when it is. An unrecognised word or a country name costs nothing. Duplicate guesses are refused.
 - **Integrity.** Names, aliases and insights never reach the client before a round ends, and guesses are judged on the server. With live imagery on, the client does get each city's centre (the browser must ask MapTiler for those tiles), so a determined player could find it in dev tools. It's a casual game.
 - **Progress.** Kept in `localStorage`, with no accounts. The first play of any puzzle is its permanent record. Replays are stored separately and never change a score or a streak. A streak counts consecutive puzzles completed on their own day.
 - **Distance and direction.** A wrong guess that names a known city comes back with how far the answer is from it and which way: a compass needle in the guess log, a rounded distance, and a hot-to-freezing word. The server does the maths (rhumb-line bearing, the way a flat world map reads, so Los Angeles → New York is east; haversine distance) from coordinates in `src/server/data/coords.ts` and the challenge bank's centres. It's deliberately coarse so the game stays a game: the bearing snaps to eight compass points, and distances round to 10 km under 100 km, 50 km under 1,000, 100 km under 3,000 and 250 km beyond; anything under 30 km reads "under 30 km". Two wrong guesses usually triangulate a region, not a city.
 - **Hints.** After the first miss, the server returns the city's continent, shown only when the player has no bearing to go on (they skipped instead of guessing). After the second miss it also sends a bigger clue, which the player opens with a button if they want it. The clue defaults to the country; cities where the country gives the answer away (Singapore, Monaco, Doha…) set their own `clue` instead.
-- **Tiers.** Easy is only the instantly famous: Paris, New York, Los Angeles, Barcelona, Venice, Rio and the like. Medium is well-known cities with a twist; hard is the rest.
+- **Tiers.** Easy is the famous: Paris, New York, Los Angeles, Barcelona, Venice, Rio, Madrid, Agra and the like. Medium is well-known cities with a twist; hard is the rest.
 
 ## Brand
 
@@ -84,3 +85,12 @@ Each entry in `src/server/data/cities.ts` has a stable `id`, a name, country, co
 ## Deploying
 
 The app is a standard Next.js app and deploys to Vercel (or any Node host). Set `NEXT_PUBLIC_MAPTILER_KEY` in the host's environment before building for live imagery; it is inlined at build time. Without it the site still works on the stored images that ship with it.
+
+`NEXT_PUBLIC_SITE_URL` (optional, default `https://birdbraingame.vercel.app`) is the public address used in link previews, the sitemap and shared results.
+
+## Checks and analytics
+
+- **CI** (`.github/workflows/ci.yml`) runs typecheck, lint, tests and a production build on every pull request and push to `main`. **Dependabot** (`.github/dependabot.yml`) opens weekly update pull requests, which CI checks.
+- **Web Analytics** (`@vercel/analytics`) counts page views. Poster QR codes point at `/p/1` … `/p/13` (one per poster, see `posters/`), which serve the game, so each poster's scans show up as that page's views. The game also sends custom events (`game_started`, `round_finished`, `day_finished`, `unknown_guess`, `share`; see `src/lib/analytics.ts`), which Vercel only stores on Pro plans; on Hobby they are ignored.
+- **Link previews** use `src/app/opengraph-image.jpg`, rendered from `scripts/og/og.html` with `sh scripts/og/render.sh`.
+- **Results map** land outlines come from Natural Earth (public domain) via `node scripts/world/build.mjs`.
