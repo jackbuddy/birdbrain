@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { dateForNumber, formatNumber, formatPuzzleDate, todayNumber } from "@/lib/daily";
 import { MAX_SCORE, completedOnTime, computeStats, isComplete, totalScore } from "@/lib/progress";
@@ -8,13 +8,17 @@ import { useSaved } from "@/lib/storage";
 import Header from "./Header";
 import styles from "./Archive.module.css";
 
+const PAGE = 60;
+
 export default function Archive() {
   const { saved, hydrated } = useSaved();
   // Read the clock only on the client, after hydration.
   const today = hydrated ? todayNumber() : null;
 
   const stats = useMemo(() => (today ? computeStats(saved.daily, today) : null), [saved.daily, today]);
-  const numbers = today ? Array.from({ length: today }, (_, i) => today - i) : [];
+  // The list grows by one a day forever, so show recent puzzles and load older ones on request.
+  const [shown, setShown] = useState(PAGE);
+  const numbers = today ? Array.from({ length: Math.min(today, shown) }, (_, i) => today - i) : [];
 
   return (
     <>
@@ -84,6 +88,11 @@ export default function Archive() {
             );
           })}
         </ol>
+        {today !== null && today > shown && (
+          <button type="button" className={styles.more} onClick={() => setShown((s) => s + PAGE * 2)}>
+            Show older puzzles
+          </button>
+        )}
       </main>
     </>
   );

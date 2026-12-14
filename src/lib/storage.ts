@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 import type { GameRecord } from "./progress";
+import { STORAGE_BUDGET, compactSaved, expandSaved, type Saved } from "./compact";
+import { todayNumber } from "./daily";
 
 /**
  * Anonymous progress lives in localStorage. The first play of a puzzle is its
@@ -28,12 +30,13 @@ function read(): SavedState {
   try {
     const raw = window.localStorage.getItem(KEY);
     if (!raw) return EMPTY;
-    const parsed = JSON.parse(raw) as Partial<SavedState>;
-    return {
+    const parsed = JSON.parse(raw) as Partial<Saved>;
+    return expandSaved({
       daily: parsed.daily ?? {},
       replays: parsed.replays ?? {},
       seenHelp: parsed.seenHelp ?? false,
-    };
+      packed: parsed.packed,
+    });
   } catch {
     available = false;
     return EMPTY;
@@ -54,13 +57,24 @@ function ensureLoaded() {
 }
 
 function write(next: SavedState) {
-  state = next;
+  // Years of daily play would outgrow the browser's storage: slim older games first.
+  // What stays in memory matches what was stored.
+  let stored = compactSaved(next, todayNumber());
+  state = expandSaved(stored);
   try {
-    window.localStorage.setItem(KEY, JSON.stringify(next));
+    window.localStorage.setItem(KEY, JSON.stringify(stored));
     available = true;
   } catch {
-    // Private mode or full storage: keep playing in memory and say so.
-    available = false;
+    try {
+      // Full anyway (other data on this site, a stingier browser): slim harder and retry.
+      stored = compactSaved(stored, todayNumber(), STORAGE_BUDGET / 3);
+      state = expandSaved(stored);
+      window.localStorage.setItem(KEY, JSON.stringify(stored));
+      available = true;
+    } catch {
+      // Private mode or still full: keep playing in memory and say so.
+      available = false;
+    }
   }
   listeners.forEach((l) => l());
 }

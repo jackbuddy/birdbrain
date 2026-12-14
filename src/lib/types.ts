@@ -65,6 +65,8 @@ export interface PublicRound {
   /** Ground distance across each view, in metres. */
   widths: [number, number, number];
   camera?: LiveCamera;
+  /** Compass direction at the top of the view, in degrees (90 = east up). Absent means north up. */
+  heading?: number;
 }
 
 export interface PublicChallenge {

@@ -1,8 +1,9 @@
-import { existsSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CITIES } from "@/server/data/cities";
-import { ERA_STARTS, citiesForNumber, clueFor, isPlayable, publicChallenge } from "@/server/schedule";
+import { ERA_STARTS, MIN_GAP, citiesForNumber, clueFor, headingsForNumber, isPlayable, publicChallenge } from "@/server/schedule";
 import published from "./fixtures/schedule-1-15.json";
 import { normalizeName } from "@/lib/normalize";
 import { imagesFor } from "@/server/imagery";
@@ -17,13 +18,30 @@ describe("daily schedule", () => {
     }
   });
 
+  it("never changes any puzzle in the next 100 years (cities and turns)", () => {
+    // One fingerprint per 100 days. Regenerate only for a deliberate change to days nobody has
+    // played yet: UPDATE_SCHEDULE_SNAPSHOT=1 npx vitest run tests/schedule.test.ts
+    const file = join(__dirname, "fixtures", "schedule-fingerprints.json");
+    const blocks: string[] = [];
+    for (let start = 1; start <= 365 * 100; start += 100) {
+      const h = createHash("sha256");
+      for (let n = start; n < start + 100; n++) h.update(`${citiesForNumber(n).map((c) => c.id).join(",")}/${headingsForNumber(n).join(",")};`);
+      blocks.push(h.digest("hex").slice(0, 16));
+    }
+    if (process.env.UPDATE_SCHEDULE_SNAPSHOT) writeFileSync(file, JSON.stringify({ blockDays: 100, blocks }, null, 0) + "\n");
+    const saved = JSON.parse(readFileSync(file, "utf8")) as { blocks: string[] };
+    blocks.forEach((b, i) => {
+      if (b !== saved.blocks[i]) expect.fail(`puzzles ${i * 100 + 1}–${i * 100 + 100} changed`);
+    });
+  });
+
   it("never changes a published puzzle", () => {
     for (const [n, ids] of Object.entries(published)) {
       expect(citiesForNumber(Number(n)).map((c) => c.id), `puzzle #${n}`).toEqual(ids);
     }
   });
 
-  it("uses every city in a tier once before repeating it", () => {
+  it("uses every city in a tier once before repeating it, from the latest era's start", () => {
     const start = ERA_STARTS.at(-1)!;
     const era = ERA_STARTS.length - 1;
     ["easy", "medium", "hard"].forEach((d, tier) => {
@@ -34,16 +52,70 @@ describe("daily schedule", () => {
     });
   });
 
-  it("never brings a city back within 30 puzzles", () => {
+  it(`never brings a city back within ${MIN_GAP} puzzles`, () => {
     ["easy", "medium", "hard"].forEach((d, tier) => {
       const last = new Map<string, number>();
-      for (let n = 1; n <= 1000; n++) {
+      for (let n = 1; n <= 365 * 100; n++) {
         const id = citiesForNumber(n)[tier].id;
         const prev = last.get(id);
-        if (prev !== undefined) expect(n - prev, `${d} ${id} on #${prev} and #${n}`).toBeGreaterThanOrEqual(30);
+        if (prev !== undefined && n - prev < MIN_GAP) expect.fail(`${d} ${id} on #${prev} and #${n}`);
         last.set(id, n);
       }
     });
+  });
+
+  it("keeps every tier fair: each city once per pass through its pool", () => {
+    const era = ERA_STARTS.length - 1;
+    ["easy", "medium", "hard"].forEach((d, tier) => {
+      const size = CITIES.filter((c) => c.difficulty === d && (c.era ?? 0) <= era).length;
+      for (let cycle = 0; cycle < 200; cycle++) {
+        const seen = new Set<string>();
+        const from = ERA_STARTS[era] + cycle * size;
+        for (let n = from; n < from + size; n++) seen.add(citiesForNumber(n)[tier].id);
+        if (seen.size !== size) expect.fail(`${d} cycle ${cycle} has ${seen.size} of ${size} cities`);
+      }
+    });
+  });
+
+  it("never serves the same three cities twice in 500 years", () => {
+    const seen = new Map<string, number>();
+    for (let n = 1; n <= 365 * 500; n++) {
+      const key = citiesForNumber(n).map((c) => c.id).join("|");
+      const prev = seen.get(key);
+      if (prev !== undefined) expect.fail(`#${n} repeats #${prev}: ${key}`);
+      seen.set(key, n);
+    }
+  }, 60_000);
+
+  it("never shows the same three views twice in 2,000 years", () => {
+    const seen = new Set<string>();
+    for (let n = 1; n <= 365 * 2000; n++) {
+      const key = citiesForNumber(n).map((c) => c.id).join("|") + headingsForNumber(n).join(",");
+      if (seen.has(key)) expect.fail(`#${n} looks like an earlier day: ${key}`);
+      seen.add(key);
+    }
+  }, 120_000);
+
+  it("turns a city's view a different way each time it comes back, north up the first time", () => {
+    for (let n = 1; n < ERA_STARTS[1]; n++) expect(headingsForNumber(n)).toEqual([0, 0, 0]);
+    const last = new Map<string, number>();
+    for (let n = 1; n <= 365 * 20; n++) {
+      citiesForNumber(n).forEach((c, t) => {
+        const h = headingsForNumber(n)[t];
+        expect([0, 90, 180, 270]).toContain(h);
+        const prev = last.get(c.id);
+        if (prev === undefined && h !== 0) expect.fail(`${c.id} first shown turned (#${n})`);
+        if (prev === h) expect.fail(`${c.id} shown at ${h}° twice running (#${n})`);
+        last.set(c.id, h);
+      });
+    }
+  });
+
+  it("puts the heading in the public payload only when the view is turned", () => {
+    for (let n = 1; n <= 400; n++) {
+      const rounds = publicChallenge(n).rounds;
+      rounds.forEach((r, i) => expect(r.heading ?? 0).toBe(headingsForNumber(n)[i]));
+    }
   });
 
   it("never serves future puzzles", () => {

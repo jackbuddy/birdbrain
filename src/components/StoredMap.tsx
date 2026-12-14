@@ -14,6 +14,8 @@ interface Props {
   widths: readonly number[];
   /** Which image to show. */
   view: number;
+  /** Degrees the view is turned (the compass direction at the top); animates back to 0 on reveal. */
+  rotation?: number;
   /** Slower pull-back for the post-answer reveal. */
   reveal?: boolean;
   label: string;
@@ -61,6 +63,7 @@ export default function StoredMap({
   images,
   widths,
   view,
+  rotation = 0,
   reveal = false,
   label,
   onWidthChange,
@@ -153,7 +156,14 @@ export default function StoredMap({
   return (
     <figure className={styles.frame} aria-label={label} role="img">
       {status === "ready" && (
-        <div className={styles.map}>
+        <div
+          className={styles.map}
+          style={{
+            // While a new city loads, the last one stays as its reveal left it: north up.
+            transform: `rotate(${shown.scene === sceneKey ? -rotation : 0}deg)`,
+            transition: reveal && shown.scene === sceneKey ? `transform ${duration}ms ${curve}` : "none",
+          }}
+        >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             key={`${shown.scene}-${shown.view}`}

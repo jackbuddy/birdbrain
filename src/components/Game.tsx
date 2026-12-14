@@ -270,6 +270,7 @@ export default function Game({ number }: { number?: number }) {
               images={roundData.images}
               widths={roundData.widths}
               camera={roundData.camera}
+              heading={roundData.heading}
               view={shownView}
               reveal={!playing}
               label={

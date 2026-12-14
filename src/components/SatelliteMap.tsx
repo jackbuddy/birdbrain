@@ -29,6 +29,8 @@ interface Props {
   zoom: number;
   /** All three zooms of this city, tightest first. */
   stages: readonly number[];
+  /** Compass direction at the top of the view (MapLibre bearing). */
+  bearing?: number;
   reveal?: boolean;
   label: string;
   onWidthChange?: (meters: number) => void;
@@ -61,13 +63,13 @@ function waitTiles(map: MaptilerMap, timeout: number) {
  * a pull-back, MapLibre fills the not-yet-loaded sharp tiles with those wider ones, so
  * the edges never show blank, and the player isn't kept waiting for every stage up front.
  */
-async function settle(map: MaptilerMap, width: number, center: [number, number], stages: readonly number[], zoom: number) {
+async function settle(map: MaptilerMap, width: number, center: [number, number], stages: readonly number[], zoom: number, bearing: number) {
   const widest = Math.min(...stages);
   if (widest < zoom - 0.01) {
-    map.jumpTo({ center, zoom: viewportZoom(widest, width) });
+    map.jumpTo({ center, zoom: viewportZoom(widest, width), bearing });
     await waitTiles(map, 900);
   }
-  map.jumpTo({ center, zoom: viewportZoom(zoom, width) });
+  map.jumpTo({ center, zoom: viewportZoom(zoom, width), bearing });
   return waitTiles(map, 6000);
 }
 
@@ -83,6 +85,7 @@ export default function SatelliteMap({
   center,
   zoom,
   stages,
+  bearing = 0,
   reveal = false,
   label,
   onWidthChange,
@@ -93,7 +96,7 @@ export default function SatelliteMap({
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MaptilerMap | null>(null);
   const sceneRef = useRef(sceneKey);
-  const target = useRef({ center, zoom, stages });
+  const target = useRef({ center, zoom, stages, bearing });
   const lastZoom = useRef<number | null>(null);
   const cbs = useRef({ onWidthChange, onFail });
   const [ready, setReady] = useState(false);
@@ -101,7 +104,7 @@ export default function SatelliteMap({
   const [moving, setMoving] = useState(false);
 
   useEffect(() => {
-    target.current = { center, zoom, stages };
+    target.current = { center, zoom, stages, bearing };
     cbs.current = { onWidthChange, onFail };
   });
 
@@ -158,6 +161,7 @@ export default function SatelliteMap({
         },
         center: c,
         zoom: viewportZoom(z, el.clientWidth),
+        bearing: target.current.bearing,
         interactive: false,
         navigationControl: false,
         geolocateControl: false,
@@ -194,7 +198,7 @@ export default function SatelliteMap({
       map.once("load", async () => {
         const t = target.current;
         lastZoom.current = t.zoom;
-        await settle(map, el.clientWidth, t.center, t.stages, t.zoom);
+        await settle(map, el.clientWidth, t.center, t.stages, t.zoom, t.bearing);
         if (cancelled || failed) return;
         window.clearTimeout(deadline);
         shown = true;
@@ -206,7 +210,7 @@ export default function SatelliteMap({
       observer = new ResizeObserver(() => {
         map.resize();
         const t = target.current;
-        map.jumpTo({ center: t.center, zoom: viewportZoom(t.zoom, el.clientWidth) });
+        map.jumpTo({ center: t.center, zoom: viewportZoom(t.zoom, el.clientWidth), bearing: map.getBearing() });
         report();
       });
       observer.observe(el);
@@ -237,7 +241,7 @@ export default function SatelliteMap({
       const t = window.setTimeout(
         async () => {
           lastZoom.current = zoom;
-          await settle(map, el.clientWidth, center, stages, zoom);
+          await settle(map, el.clientWidth, center, stages, zoom, bearing);
           if (live) setCovered(false);
         },
         reduced ? 0 : 320,
@@ -252,11 +256,11 @@ export default function SatelliteMap({
     lastZoom.current = zoom;
     const z = viewportZoom(zoom, el.clientWidth);
     if (reduced) {
-      map.jumpTo({ center, zoom: z });
+      map.jumpTo({ center, zoom: z, bearing });
       return;
     }
-    map.easeTo({ center, zoom: z, duration: reveal ? 2600 : 2000, easing: easeInOutCubic, essential: true });
-  }, [sceneKey, center, zoom, stages, reveal, ready]);
+    map.easeTo({ center, zoom: z, bearing, duration: reveal ? 2600 : 2000, easing: easeInOutCubic, essential: true });
+  }, [sceneKey, center, zoom, stages, bearing, reveal, ready]);
 
   return (
     <figure className={styles.frame} aria-label={label} role="img">

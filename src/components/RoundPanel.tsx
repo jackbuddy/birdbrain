@@ -267,7 +267,7 @@ function Result({ progress, onNext, isLast }: Props) {
         {isLast ? "See your results" : "Next city"} <span aria-hidden>→</span>
       </button>
 
-      {reveal && (
+      {reveal?.insight && (
         <div className={styles.insight}>
           <p className="eyebrow">What you were looking at</p>
           <p className={styles.feature}>{reveal.feature}</p>

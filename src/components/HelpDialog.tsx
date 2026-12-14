@@ -67,8 +67,8 @@ export default function HelpDialog({ open, onClose }: { open: boolean; onClose: 
 
         <p className={styles.fine}>
           Distances are rounded and the arrow snaps to eight directions, so you still have to think. Skipping gives you a rough area
-          instead, and on the last view you can open a bigger clue. Misspelled or unknown names don’t cost a view. A new puzzle lands at
-          midnight Pacific.
+          instead, and on the last view you can open a bigger clue. Misspelled or unknown names don’t cost a view. When a city comes back
+          weeks later, its view is turned; a small N shows which way north is. A new puzzle lands at midnight Pacific.
         </p>
 
         <button type="button" className={styles.go} onClick={onClose} autoFocus>

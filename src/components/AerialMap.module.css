@@ -155,3 +155,32 @@
 .credit:hover {
   text-decoration: underline;
 }
+
+/* Shown only when a returning city's view is turned: which way north lies. */
+.north {
+  position: absolute;
+  z-index: 4;
+  top: 26px;
+  right: 44px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px 4px 6px;
+  background: rgba(23, 21, 15, 0.72);
+  color: var(--paper-bright);
+  font-family: var(--font-num);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  backdrop-filter: blur(4px);
+  pointer-events: auto;
+}
+.north svg {
+  display: block;
+}
+@media (max-width: 720px) {
+  .north {
+    top: 20px;
+    right: 40px;
+  }
+}
