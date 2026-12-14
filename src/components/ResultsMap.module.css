@@ -1,0 +1,54 @@
+.figure {
+  margin: 0;
+  padding: 10px;
+  background: var(--paper-bright);
+  border: 1px solid var(--rule);
+}
+.map {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.land {
+  fill: var(--paper-deep);
+  stroke: var(--rule-strong);
+  stroke-width: 0.25;
+}
+.miss {
+  stroke: var(--ink-soft);
+  stroke-width: 0.6;
+  stroke-dasharray: 1.6 1.2;
+}
+.guess {
+  fill: var(--paper-bright);
+  stroke: var(--ink-soft);
+  stroke-width: 0.7;
+}
+.city {
+  fill: var(--cobalt);
+  stroke: var(--paper-bright);
+  stroke-width: 0.8;
+}
+.num {
+  fill: var(--paper-bright);
+  font-family: var(--font-mono), monospace;
+  font-size: 4.6px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+.caption {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+}
+.keyGuess {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink-soft);
+  background: var(--paper-bright);
+}

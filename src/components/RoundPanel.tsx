@@ -99,8 +99,8 @@ function Guessing({ roundIndex, difficulty, progress, pending, feedback, onGuess
             aria-busy={pending}
             aria-describedby="guess-feedback"
           />
-          <button type="submit" className={styles.submit} disabled={pending}>
-            {pending ? <span className={styles.spinner} aria-label="Checking" /> : <>Guess</>}
+          <button type="submit" className={styles.submit} disabled={pending} aria-label={pending ? "Checking" : undefined}>
+            {pending ? <span className={styles.spinner} aria-hidden /> : <>Guess</>}
           </button>
         </div>
       </form>
@@ -243,18 +243,27 @@ function Result({ progress, onNext, isLast }: Props) {
   return (
     <div className={`${styles.panel} ${styles.result}`}>
       <div className={styles.resultTop}>
-        <p className="eyebrow">{solved ? `Spotted on view ${progress.guesses.length}` : "This one got away"}</p>
+        <p className="eyebrow" id="round-result-status">
+          {solved ? `Spotted on view ${progress.guesses.length}` : "This one got away"}
+        </p>
         <span className={`num ${styles.award} ${solved ? "" : styles.awardZero}`} aria-label={`${pts} points`}>
           +{pts}
         </span>
       </div>
 
-      <h2 className={styles.city}>
+      <h2 className={styles.city} id="round-result-city">
         <span className={styles.cityInner}>{reveal?.name ?? "—"}</span>
       </h2>
-      <p className={styles.country}>{reveal?.country}</p>
+      <p className={styles.country} id="round-result-country">{reveal?.country}</p>
 
-      <button ref={nextRef} type="button" className={styles.next} onClick={onNext}>
+      {/* Focus lands here when the round ends, so it carries the answer for screen readers. */}
+      <button
+        ref={nextRef}
+        type="button"
+        className={styles.next}
+        onClick={onNext}
+        aria-describedby="round-result-status round-result-city round-result-country"
+      >
         {isLast ? "See your results" : "Next city"} <span aria-hidden>→</span>
       </button>
 

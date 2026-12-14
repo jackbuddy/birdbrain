@@ -38,7 +38,7 @@ describe("judgeGuess", () => {
   });
 
   it("recognises a known wrong city and its country", () => {
-    expect(judgeGuess(amsterdam, "Copenhagen")).toEqual({ kind: "wrong", name: "Copenhagen", sameCountry: false, distanceKm: 600, direction: "SW" });
+    expect(judgeGuess(amsterdam, "Copenhagen")).toEqual({ kind: "wrong", name: "Copenhagen", sameCountry: false, distanceKm: 600, direction: "SW", at: [55.7, 12.6] });
     expect(judgeGuess(amsterdam, "rotterdam")).toMatchObject({ kind: "wrong", name: "Rotterdam", sameCountry: true, distanceKm: 60, direction: "NE" });
     expect(judgeGuess(amsterdam, "Den Haag")).toMatchObject({ kind: "wrong", name: "The Hague" });
   });

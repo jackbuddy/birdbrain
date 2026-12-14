@@ -32,6 +32,11 @@
   --heat-mild: #8f8a52;
   --heat-cool: #6c8fe0;
   --heat-cold: #3f5fae;
+  /* Darker heat shades for text: each passes WCAG AA (4.5:1) on paper. */
+  --heat-hot-text: #b23a1f;
+  --heat-warm-text: #8a5a00;
+  --heat-mild-text: #66612e;
+  --heat-cool-text: #4061b8;
 
   --font-sans: var(--font-display), ui-sans-serif, system-ui, sans-serif;
   --font-num: var(--font-mono), ui-monospace, "SFMono-Regular", monospace;

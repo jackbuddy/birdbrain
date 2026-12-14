@@ -6,7 +6,7 @@ export type GuessVerdict =
   | { kind: "correct" }
   | { kind: "pass" }
   /** distanceKm is rounded (0 = under 30 km); direction points from the guess toward the answer. */
-  | { kind: "wrong"; name: string; sameCountry: boolean; distanceKm?: number; direction?: Compass }
+  | { kind: "wrong"; name: string; sameCountry: boolean; distanceKm?: number; direction?: Compass; at?: [number, number] }
   | { kind: "country"; name: string }
   | { kind: "unknown" };
 

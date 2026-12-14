@@ -9,7 +9,7 @@ import { CITIES } from "./data/cities";
 export type Verdict =
   | { kind: "empty" }
   | { kind: "correct" }
-  | { kind: "wrong"; name: string; sameCountry: boolean; distanceKm?: number; direction?: Compass }
+  | { kind: "wrong"; name: string; sameCountry: boolean; distanceKm?: number; direction?: Compass; at?: [number, number] }
   | { kind: "country"; name: string }
   | { kind: "unknown" };
 
@@ -79,6 +79,8 @@ function wrong(city: KnownCity, target: CityChallenge): Verdict {
     const answer: [number, number] = [target.center[1], target.center[0]];
     verdict.distanceKm = roundDistanceKm(distanceKm(city.at, answer));
     verdict.direction = compassPoint(bearingDeg(city.at, answer));
+    // The guessed city's own position (never the answer's), for the results map.
+    verdict.at = [Math.round(city.at[0] * 10) / 10, Math.round(city.at[1] * 10) / 10];
   }
   return verdict;
 }

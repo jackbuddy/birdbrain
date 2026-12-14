@@ -17,6 +17,8 @@ export interface GuessEntry {
   distanceKm?: number;
   /** Compass point from this guess toward the answer. */
   direction?: Compass;
+  /** Where the guessed city is, [lat, lng] to 0.1°, for the results map. */
+  at?: [number, number];
 }
 
 export interface RoundProgress {

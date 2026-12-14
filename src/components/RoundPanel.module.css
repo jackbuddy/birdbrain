@@ -179,10 +179,10 @@
   font-size: 14px;
 }
 
-.heat_nextdoor { color: var(--heat-hot); }
-.heat_close { color: var(--heat-warm); }
-.heat_warm { color: var(--heat-mild); }
-.heat_far { color: var(--heat-cool); }
+.heat_nextdoor { color: var(--heat-hot-text); }
+.heat_close { color: var(--heat-warm-text); }
+.heat_warm { color: var(--heat-mild-text); }
+.heat_far { color: var(--heat-cool-text); }
 .heat_distant { color: var(--heat-cold); }
 
 /* Guess field */
