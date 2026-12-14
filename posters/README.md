@@ -35,4 +35,4 @@ python posters/build.py
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --no-pdf-header-footer --virtual-time-budget=8000 --print-to-pdf=posters/birdbrain-posters-letter.pdf "file://$PWD/posters/posters.html"
 ```
 
-`posters.html?p=3` shows a single poster. The QR code points to `URL` in `build.py`; change it there if the game gets its own domain.
+`posters.html?p=3` shows a single poster. Each poster's QR code points to `URL/p/<number>` (`URL` is set in `build.py`; change it there if the game gets its own domain). Those pages serve the game, and Web Analytics counts their views, so you can see which posters people scan.

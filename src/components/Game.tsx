@@ -7,6 +7,7 @@ import { ApiError, fetchChallenge, submitGuess } from "@/lib/api";
 import { formatNumber, formatPuzzleDate, puzzleDate } from "@/lib/daily";
 import { normalizeName } from "@/lib/normalize";
 import { COMPASS_WORD, NEXT_DOOR_KM, formatDistance, formatKm, type Compass } from "@/lib/geo";
+import { event, guessSample } from "@/lib/analytics";
 import {
   applyGuess,
   computeStats,
@@ -14,6 +15,8 @@ import {
   isComplete,
   newGame,
   openClue,
+  pointsFor,
+  totalScore,
   viewIndex,
   type GameRecord,
   type GuessEntry,
@@ -126,6 +129,7 @@ export default function Game({ number }: { number?: number }) {
       });
       const v = res.verdict;
       if (v.kind === "unknown") {
+        event("unknown_guess", { text: guessSample(raw) });
         setFeedback({ tone: "warn", text: `We don’t recognise “${raw}” as a city. Check the spelling. This one’s free.` });
         return;
       }
@@ -147,7 +151,7 @@ export default function Game({ number }: { number?: number }) {
         entry = { label: res.reveal?.name ?? raw, kind: "correct" };
         setFeedback(null);
       } else if (v.kind === "wrong") {
-        entry = { label: v.name, kind: "wrong", sameCountry: v.sameCountry, distanceKm: v.distanceKm, direction: v.direction };
+        entry = { label: v.name, kind: "wrong", sameCountry: v.sameCountry, distanceKm: v.distanceKm, direction: v.direction, at: v.at };
         const last = round.guesses.length + 1 >= 3;
         setFeedback({ tone: "miss", text: missLine(v.name, v.distanceKm, v.direction, v.sameCountry, last) });
       } else {
@@ -157,6 +161,14 @@ export default function Game({ number }: { number?: number }) {
 
       const next = applyGuess(game, roundIndex, entry, { hint: res.hint, clue: res.clue, reveal: res.reveal }, puzzleDate());
       saveGame(slot, next);
+      const archive = today !== null && challenge.number !== today;
+      const replay = slot === "replays";
+      if (roundIndex === 0 && round.guesses.length === 0) event("game_started", { archive, replay });
+      if (next.rounds[roundIndex].status !== "playing") {
+        const tier = challenge.rounds[roundIndex].difficulty;
+        event("round_finished", { tier, points: pointsFor(next.rounds[roundIndex]), replay });
+      }
+      if (isComplete(next)) event("day_finished", { score: totalScore(next), archive, replay });
       setShownRound(roundIndex);
     } catch (e) {
       const code = e instanceof ApiError ? e.code : "server";

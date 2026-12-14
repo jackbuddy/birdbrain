@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { SITE_URL } from "@/lib/site";
+import { event } from "@/lib/analytics";
 import Link from "next/link";
 import type { PublicChallenge } from "@/lib/types";
 import { formatNumber } from "@/lib/daily";
@@ -17,6 +19,7 @@ import {
   type Stats,
 } from "@/lib/progress";
 import Countdown from "./Countdown";
+import ResultsMap from "./ResultsMap";
 import Pigeon from "./Pigeon";
 import styles from "./Completion.module.css";
 
@@ -122,6 +125,7 @@ export default function Completion({ game, challenge, stats, isToday, isReplay, 
             );
           })}
         </ol>
+        <ResultsMap game={game} />
         <p className={styles.attribution}>
           Imagery:{" "}
           {MAPTILER_KEY && (
@@ -213,9 +217,11 @@ function ShareCard({ game, difficulties }: { game: GameRecord; difficulties: Pub
     () => false,
   );
 
-  const text = () => shareText(game, difficulties, window.location.origin);
+  // Link to this puzzle's own page, so a friend who opens it tomorrow still gets the same three cities.
+  const text = () => shareText(game, difficulties, `${SITE_URL}/play/${game.number}`);
 
   const copy = async () => {
+    event("share", { method: "copy" });
     const value = text();
     try {
       await navigator.clipboard.writeText(value);
@@ -227,6 +233,7 @@ function ShareCard({ game, difficulties }: { game: GameRecord; difficulties: Pub
   };
 
   const share = async () => {
+    event("share", { method: "share" });
     try {
       await navigator.share({ text: text() });
     } catch {
