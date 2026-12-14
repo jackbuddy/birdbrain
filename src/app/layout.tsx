@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, IBM_Plex_Mono } from "next/font/google";
 import { preconnect } from "react-dom";
 import { Analytics } from "@vercel/analytics/next";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const display = Bricolage_Grotesque({
@@ -16,10 +17,17 @@ const mono = IBM_Plex_Mono({
   weight: ["400", "500", "600"],
 });
 
+const description =
+  "A daily game of aerial observation. Three cities, seen from above. Each wrong guess pulls the camera back.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Birdbrain: name the city from above",
-  description:
-    "A daily game of aerial observation. Three cities, seen from above. Each wrong guess pulls the camera back.",
+  description,
+  applicationName: "Birdbrain",
+  openGraph: { type: "website", siteName: "Birdbrain", title: "Which city is this?", description, url: "/" },
+  twitter: { card: "summary_large_image", title: "Which city is this?", description },
+  appleWebApp: { title: "Birdbrain", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

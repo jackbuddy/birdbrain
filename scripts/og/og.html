@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<!-- The link-preview image (src/app/opengraph-image.jpg). Re-render with: sh scripts/og/render.sh -->
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=IBM+Plex+Mono:wght@500&display=block" rel="stylesheet">
+<style>
+  html, body { margin: 0; }
+  body { width: 1200px; height: 630px; background: #f1ece1; color: #17150f; font-family: "Bricolage Grotesque", sans-serif; display: grid; grid-template-columns: 630px 1fr; overflow: hidden; }
+  .frame { position: relative; width: 630px; height: 630px; overflow: hidden; }
+  .frame img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 46%; display: block; }
+  .corner { position: absolute; width: 34px; height: 34px; border: 0 solid rgba(255,255,255,.92); }
+  .tl { top: 26px; left: 26px; border-top-width: 3px; border-left-width: 3px; }
+  .tr { top: 26px; right: 26px; border-top-width: 3px; border-right-width: 3px; }
+  .bl { bottom: 26px; left: 26px; border-bottom-width: 3px; border-left-width: 3px; }
+  .br { bottom: 26px; right: 26px; border-bottom-width: 3px; border-right-width: 3px; }
+  .chip { position: absolute; top: 44px; left: 74px; background: rgba(23,21,15,.78); color: #f8f5ee; font: 500 15px "IBM Plex Mono", monospace; letter-spacing: .1em; padding: 6px 10px; }
+  .text { padding: 64px 56px 56px; display: flex; flex-direction: column; }
+  .wm { font-weight: 800; font-stretch: 85%; letter-spacing: -.045em; font-size: 44px; line-height: 1; display: inline-flex; }
+  .wm .i { position: relative; display: inline-block; }
+  .wm .i::after { content: ""; position: absolute; left: 50%; top: .04em; width: .2em; height: .2em; border-radius: 50%; background: #2337ff; transform: translateX(-50%); }
+  h1 { margin: auto 0 0; font-weight: 800; font-stretch: 85%; letter-spacing: -.045em; line-height: .92; font-size: 96px; }
+  p { margin: 22px 0 0; font-size: 25px; line-height: 1.3; color: #5a554b; }
+  .mono { margin-top: 26px; font: 500 15px "IBM Plex Mono", monospace; letter-spacing: .1em; text-transform: uppercase; color: #5a554b; }
+</style></head>
+<body>
+  <div class="frame"><img src="../../posters/img/venice-it-v2.jpg" alt=""><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i><span class="chip">VIEW 2/3</span></div>
+  <div class="text">
+    <span class="wm">b<span class="i">ı</span>rdbra<span class="i">ı</span>n</span>
+    <h1>Which city<br>is this?</h1>
+    <p>Three cities a day, seen from above. Every wrong guess pulls the camera back.</p>
+    <span class="mono">Image: contains modified Copernicus Sentinel data</span>
+  </div>
+</body></html>
