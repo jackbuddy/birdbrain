@@ -25,7 +25,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "topojson-client": "^3.1.0",
-    "typescript": "^5",
+    "typescript": "^7",
     "vitest": "^5.1.2",
     "world-atlas": "^2.0.2"
   }
